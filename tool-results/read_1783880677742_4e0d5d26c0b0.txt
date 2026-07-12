@@ -1,0 +1,1735 @@
+     1→CAHIER DES CHARGES
+     2→
+     3→Application BOOSTOK
+     4→
+     5→Plateforme de mise en relation Promoteurs / Participants
+     6→
+     7→Document de spécifications fonctionnelles et techniques
+     8→
+     9→à destination d'un agent de développement (humain ou IA)
+    10→
+    11→Version 1.0 — Juillet 2026
+    12→
+    13→Table des matières
+    14→
+    15→Table des matières 1
+    16→
+    17→1. Présentation du projet 1
+    18→
+    19→2. Objectifs du projet 1
+    20→
+    21→3. Profils utilisateurs et fonctionnalités 1
+    22→
+    23→3.1 Administrateur 1
+    24→
+    25→Gestion des utilisateurs 1
+    26→
+    27→Gestion des campagnes 1
+    28→
+    29→Gestion financière 1
+    30→
+    31→Tableau de bord 1
+    32→
+    33→3.2 Promoteur 1
+    34→
+    35→3.3 Participant 1
+    36→
+    37→4. Cycle de vie d'une campagne 1
+    38→
+    39→5. Les missions 1
+    40→
+    41→6. Validation des missions 1
+    42→
+    43→7. Portefeuille (Wallet) 1
+    44→
+    45→8. Paiements 1
+    46→
+    47→Dépôt 1
+    48→
+    49→Retrait 1
+    50→
+    51→Statuts des transactions 1
+    52→
+    53→9. Notifications 1
+    54→
+    55→10. Messagerie interne 1
+    56→
+    57→11. Système de réputation intelligent basé sur l'IA 1
+    58→
+    59→11.1 Principe de fonctionnement 1
+    60→
+    61→11.2 Attribution d'un score 1
+    62→
+    63→11.3 Calcul de la réputation globale du participant 1
+    64→
+    65→11.4 Utilisation de la réputation 1
+    66→
+    67→11.5 Intervention de l'administrateur 1
+    68→
+    69→11.6 Réputation du promoteur 1
+    70→
+    71→12. Sécurité 1
+    72→
+    73→Connexion 1
+    74→
+    75→Mécanismes de sécurité 1
+    76→
+    77→Anti-fraude 1
+    78→
+    79→13. APIs et intégrations nécessaires 1
+    80→
+    81→14. Base de données 1
+    82→
+    83→14.1 Relations principales entre les tables 1
+    84→
+    85→15. Architecture technique recommandée 1
+    86→
+    87→15.1 Vue d'ensemble 1
+    88→
+    89→15.2 Principes d'architecture 1
+    90→
+    91→16. Plan de développement par phases 1
+    92→
+    93→Phase 1 — Fondations (MVP) 1
+    94→
+    95→Phase 2 — Cœur métier 1
+    96→
+    97→Phase 3 — Automatisation et sécurité avancée 1
+    98→
+    99→Phase 4 — Industrialisation 1
+   100→
+   101→17. Compétences ("skills") requises pour l'agent IA codeur 1
+   102→
+   103→17.1 Développement mobile & web — Flutter 1
+   104→
+   105→17.2 Back-end & API 1
+   106→
+   107→17.3 Base de données 1
+   108→
+   109→17.4 Paiements et finance 1
+   110→
+   111→17.5 Intelligence artificielle / vision par ordinateur 1
+   112→
+   113→17.5 bis — IA de scoring de réputation (NLP) 1
+   114→
+   115→17.6 Notifications & communication 1
+   116→
+   117→17.7 Sécurité & anti-fraude 1
+   118→
+   119→17.8 DevOps & qualité 1
+   120→
+   121→18. Livrables attendus 1
+   122→
+   123→19. Contraintes non-fonctionnelles 1
+   124→
+   125→Annexe — Notes de rédaction 1
+   126→
+   127→1. Présentation du projet
+   128→
+   129→Boostok est une plateforme qui met en relation des promoteurs souhaitant
+   130→augmenter la visibilité de leurs vidéos et des participants qui
+   131→réalisent des missions rémunérées (visionnage, abonnement, like,
+   132→commentaire).
+   133→
+   134→L'application comporte trois profils d'utilisateurs :
+   135→
+   136→-   Administrateur
+   137→
+   138→-   Promoteur
+   139→
+   140→-   Participant
+   141→
+   142→2. Objectifs du projet
+   143→
+   144→L'application doit permettre :
+   145→
+   146→-   aux promoteurs de créer des campagnes de promotion de leurs vidéos ;
+   147→
+   148→-   aux participants de gagner de l'argent en réalisant des missions ;
+   149→
+   150→-   à l'administrateur de contrôler toute la plateforme, les paiements
+   151→    et les utilisateurs.
+   152→
+   153→3. Profils utilisateurs et fonctionnalités
+   154→
+   155→3.1 Administrateur
+   156→
+   157→Gestion des utilisateurs
+   158→
+   159→-   Ajouter un utilisateur
+   160→
+   161→-   Modifier un utilisateur
+   162→
+   163→-   Suspendre un utilisateur
+   164→
+   165→-   Bannir un utilisateur
+   166→
+   167→-   Vérifier l'identité (KYC si nécessaire)
+   168→
+   169→-   Réinitialiser un mot de passe
+   170→
+   171→Gestion des campagnes
+   172→
+   173→-   Voir toutes les campagnes
+   174→
+   175→-   Approuver ou refuser une campagne
+   176→
+   177→-   Suspendre une campagne
+   178→
+   179→-   Supprimer une campagne
+   180→
+   181→Gestion financière
+   182→
+   183→-   Voir tous les dépôts
+   184→
+   185→-   Voir tous les retraits
+   186→
+   187→-   Valider les retraits
+   188→
+   189→-   Refuser un retrait
+   190→
+   191→-   Voir les commissions perçues par la plateforme
+   192→
+   193→Tableau de bord
+   194→
+   195→-   Nombre de participants
+   196→
+   197→-   Nombre de promoteurs
+   198→
+   199→-   Nombre de campagnes
+   200→
+   201→-   Revenus de la plateforme
+   202→
+   203→-   Paiements en cours / traités
+   204→
+   205→-   Statistiques globales
+   206→
+   207→3.2 Promoteur
+   208→
+   209→Le promoteur peut créer une campagne. Une campagne contient :
+   210→
+   211→-   Le lien de la vidéo à promouvoir
+   212→
+   213→-   Le nombre de participants souhaités
+   214→
+   215→Le budget est bloqué dès la création de la campagne. Les montants de
+   216→budget sont prédéfinis dans l'application ; le promoteur choisit parmi
+   217→les paliers proposés (pas de saisie libre).
+   218→
+   219→Le promoteur peut également :
+   220→
+   221→-   Voir la liste des participants à sa campagne
+   222→
+   223→-   Voir les statistiques de ses campagnes
+   224→
+   225→-   Recharger son portefeuille (wallet)
+   226→
+   227→-   Télécharger une facture
+   228→
+   229→3.3 Participant
+   230→
+   231→Le participant peut :
+   232→
+   233→-   Voir toutes les missions disponibles
+   234→
+   235→-   Accepter une mission
+   236→
+   237→-   Ouvrir le lien de la mission
+   238→
+   239→-   Réaliser les tâches demandées
+   240→
+   241→-   Recevoir la rémunération après validation
+   242→
+   243→Historique disponible :
+   244→
+   245→-   Missions effectuées
+   246→
+   247→-   Missions refusées
+   248→
+   249→-   Revenus cumulés
+   250→
+   251→Portefeuille du participant :
+   252→
+   253→-   Solde disponible
+   254→
+   255→-   Gains
+   256→
+   257→-   Demande de retrait
+   258→
+   259→4. Cycle de vie d'une campagne
+   260→
+   261→Le cycle de vie d'une campagne suit les étapes suivantes, dans l'ordre :
+   262→
+   263→-   1. Création de la campagne par le promoteur
+   264→
+   265→-   2. Paiement / blocage du budget
+   266→
+   267→-   3. Validation par l'administrateur
+   268→
+   269→-   4. Publication de la campagne
+   270→
+   271→-   5. Les participants acceptent la mission
+   272→
+   273→-   6. Les participants réalisent la mission
+   274→
+   275→-   7. Validation des tâches réalisées
+   276→
+   277→-   8. Paiement automatique des participants
+   278→
+   279→-   9. Clôture de la campagne
+   280→
+   281→5. Les missions
+   282→
+   283→Une mission peut demander une ou plusieurs des tâches suivantes, chacune
+   284→étant obligatoire pour valider la mission :
+   285→
+   286→-   Regarder une vidéo
+   287→
+   288→-   Liker
+   289→
+   290→-   Commenter
+   291→
+   292→-   S'abonner
+   293→
+   294→-   Partager
+   295→
+   296→6. Validation des missions
+   297→
+   298→La validation repose sur un système semi-automatisé :
+   299→
+   300→-   L'administrateur (ou le promoteur) fournit une capture d'écran des
+   301→    commentaires et de la vidéo en tant que preuve.
+   302→
+   303→-   Un module d'IA (reconnaissance d'image / OCR) analyse la capture
+   304→    pour extraire les noms de comptes ayant laissé un commentaire.
+   305→
+   306→-   Le système compare automatiquement ces comptes à la liste des
+   307→    participants inscrits sur la mission.
+   308→
+   309→-   Le contenu des commentaires est également utilisé pour alimenter le
+   310→    système de réputation (qualité, pertinence).
+   311→
+   312→-   L'administrateur consulte les résultats de cette analyse et valide
+   313→    manuellement la rémunération des comptes confirmés.
+   314→
+   315→Ce mécanisme nécessite un module de vision par ordinateur (OCR +
+   316→reconnaissance de texte sur capture d'écran) — voir section 17,
+   317→compétences requises.
+   318→
+   319→7. Portefeuille (Wallet)
+   320→
+   321→Chaque utilisateur possède un portefeuille contenant :
+   322→
+   323→-   Solde disponible
+   324→
+   325→-   Solde en attente
+   326→
+   327→-   Solde bloqué
+   328→
+   329→-   Revenus
+   330→
+   331→-   Historique des transactions
+   332→
+   333→Flux financier côté promoteur : dépôt d'argent → wallet → création de
+   334→campagne → montant bloqué → paiement des participants → commission
+   335→Boostok.
+   336→
+   337→8. Paiements
+   338→
+   339→Dépôt
+   340→
+   341→-   Mobile Money
+   342→
+   343→-   Carte bancaire
+   344→
+   345→Retrait
+   346→
+   347→-   Mobile Money
+   348→
+   349→Statuts des transactions
+   350→
+   351→-   En attente
+   352→
+   353→-   Validé
+   354→
+   355→-   Refusé
+   356→
+   357→9. Notifications
+   358→
+   359→Canaux : Push notification et Email.
+   360→
+   361→Événements déclencheurs :
+   362→
+   363→-   Nouvelle mission disponible
+   364→
+   365→-   Mission validée
+   366→
+   367→-   Retrait accepté
+   368→
+   369→-   Campagne terminée
+   370→
+   371→10. Messagerie interne
+   372→
+   373→-   Promoteur ↔ Administrateur
+   374→
+   375→-   Participant ↔ Administrateur
+   376→
+   377→11. Système de réputation intelligent basé sur l'IA
+   378→
+   379→Le système de réputation des participants ne repose pas uniquement sur
+   380→le nombre de missions réalisées, mais également sur la qualité et la
+   381→pertinence des commentaires publiés.
+   382→
+   383→11.1 Principe de fonctionnement
+   384→
+   385→Lorsqu'un participant réalise une mission, son commentaire est analysé
+   386→par une intelligence artificielle. L'IA compare le commentaire avec le
+   387→contenu et le thème de la vidéo afin de déterminer s'il est réellement
+   388→pertinent.
+   389→
+   390→Les critères d'analyse comprennent notamment :
+   391→
+   392→-   La pertinence du commentaire par rapport au sujet de la vidéo
+   393→
+   394→-   La qualité de la rédaction
+   395→
+   396→-   La longueur du commentaire
+   397→
+   398→-   L'originalité du commentaire (détection des copier-coller)
+   399→
+   400→-   La présence de spam, de liens ou d'émojis uniquement
+   401→
+   402→-   Le respect des règles de la communauté (absence d'insultes, de
+   403→    discours haineux ou de contenu inapproprié)
+   404→
+   405→11.2 Attribution d'un score
+   406→
+   407→Chaque commentaire reçoit une note de qualité comprise entre 0 et 100.
+   408→Exemples :
+   409→
+   410→  -----------------------------------------------------------------------
+   411→  Commentaire                                         Score
+   412→  --------------------------------------------------- -------------------
+   413→  « Cette vidéo explique très bien les étapes pour    98/100
+   414→  créer une campagne publicitaire. Merci pour ces     
+   415→  conseils. »                                         
+   416→
+   417→  « J'ai essayé cette méthode et elle fonctionne      92/100
+   418→  parfaitement. Merci pour le partage ! »             
+   419→
+   420→  « Cool 👍 »                                         35/100
+   421→
+   422→  « First 🔥🔥 »                                      15/100
+   423→
+   424→  « Suivez-moi svp »                                  0/100
+   425→  -----------------------------------------------------------------------
+   426→
+   427→11.3 Calcul de la réputation globale du participant
+   428→
+   429→La réputation globale d'un participant est calculée à partir de
+   430→plusieurs critères :
+   431→
+   432→-   Le taux de missions validées
+   433→
+   434→-   La qualité moyenne des commentaires
+   435→
+   436→-   Le respect des consignes de chaque mission
+   437→
+   438→-   Le nombre de commentaires refusés
+   439→
+   440→-   Le nombre de signalements pour spam ou comportement abusif
+   441→
+   442→Exemple de calcul :
+   443→
+   444→-   Taux de missions validées : 95 %
+   445→
+   446→-   Qualité moyenne des commentaires : 88 %
+   447→
+   448→-   Taux de commentaires pertinents : 90 %
+   449→
+   450→-   → Réputation finale : 91/100
+   451→
+   452→11.4 Utilisation de la réputation
+   453→
+   454→La réputation influence directement l'expérience du participant :
+   455→
+   456→-   Les participants ayant une excellente réputation accèdent en
+   457→    priorité aux nouvelles missions
+   458→
+   459→-   Ils peuvent bénéficier de plafonds de gains plus élevés
+   460→
+   461→-   Ils peuvent obtenir un badge de confiance
+   462→
+   463→À l'inverse :
+   464→
+   465→-   Les participants publiant régulièrement des commentaires hors sujet
+   466→    voient leur réputation diminuer
+   467→
+   468→-   Les missions peuvent être refusées sans rémunération
+   469→
+   470→-   Des avertissements peuvent être envoyés
+   471→
+   472→-   En cas de récidive, le compte peut être suspendu ou définitivement
+   473→    banni par l'administrateur
+   474→
+   475→11.5 Intervention de l'administrateur
+   476→
+   477→L'administrateur peut consulter le rapport généré par l'IA pour chaque
+   478→mission, comprenant :
+   479→
+   480→-   Le commentaire publié
+   481→
+   482→-   Le score de pertinence
+   483→
+   484→-   Les raisons de la note attribuée
+   485→
+   486→-   La décision proposée par l'IA (validation ou refus)
+   487→
+   488→L'administrateur conserve toujours le dernier mot et peut confirmer ou
+   489→modifier la décision de l'IA avant le versement de la rémunération.
+   490→
+   491→11.6 Réputation du promoteur
+   492→
+   493→En complément, une réputation est également calculée pour les
+   494→promoteurs, sur la base de :
+   495→
+   496→-   Nombre de campagnes créées
+   497→
+   498→-   Paiements réalisés dans les délais
+   499→
+   500→12. Sécurité
+   501→
+   502→Connexion
+   503→
+   504→-   Email
+   505→
+   506→-   Téléphone
+   507→
+   508→-   Google OAuth
+   509→
+   510→-   TikTok OAuth
+   511→
+   512→Mécanismes de sécurité
+   513→
+   514→-   Double authentification (2FA)
+   515→
+   516→-   JWT (JSON Web Token) pour la gestion des sessions
+   517→
+   518→-   Chiffrement des données sensibles
+   519→
+   520→-   Journalisation (logs)
+   521→
+   522→Anti-fraude
+   523→
+   524→-   Détection de VPN
+   525→
+   526→-   Détection de comptes multiples
+   527→
+   528→-   Détection d'appareil (device fingerprinting)
+   529→
+   530→-   Captcha
+   531→
+   532→13. APIs et intégrations nécessaires
+   533→
+   534→  -----------------------------------------------------------------------
+   535→  Catégorie               Fournisseurs
+   536→  ----------------------- -----------------------------------------------
+   537→  Authentification        Google OAuth, TikTok OAuth
+   538→
+   539→  Paiement (Afrique)      PayDunya (Mobile Money, cartes)
+   540→
+   541→  Notifications push      OneSignal
+   542→
+   543→  Emails                  SendGrid, Mailgun ou Amazon SES
+   544→
+   545→  SMS                     Twilio, Infobip ou Africa's Talking
+   546→
+   547→  Analytics               Google Analytics
+   548→
+   549→  Reconnaissance d'image  À déterminer (ex : Google Cloud Vision, AWS
+   550→  / OCR                   Textract, ou modèle vision-langage type
+   551→                          Claude/GPT-4V)
+   552→  -----------------------------------------------------------------------
+   553→
+   554→14. Base de données
+   555→
+   556→Tables principales à prévoir :
+   557→
+   558→-   Utilisateurs
+   559→
+   560→-   Profils
+   561→
+   562→-   Portefeuilles (Wallets)
+   563→
+   564→-   Transactions
+   565→
+   566→-   Campagnes
+   567→
+   568→-   Missions
+   569→
+   570→-   Participants_Missions
+   571→
+   572→-   Commentaires
+   573→
+   574→-   Retraits
+   575→
+   576→-   Dépôts
+   577→
+   578→-   Notifications
+   579→
+   580→-   Messages
+   581→
+   582→-   Historique
+   583→
+   584→-   Logs
+   585→
+   586→14.1 Relations principales entre les tables
+   587→
+   588→  -----------------------------------------------------------------------
+   589→  Entité A            Cardinalité     Entité B
+   590→  ------------------- --------------- -----------------------------------
+   591→  Utilisateurs        1 — ∞           Profils
+   592→
+   593→  Utilisateurs        1 — 1           Wallet
+   594→
+   595→  Promoteur           1 — ∞           Campagnes
+   596→
+   597→  Campagnes           1 — ∞           Missions
+   598→
+   599→  Missions            ∞ — ∞           Participants (via
+   600→                                      Participants_Missions)
+   601→
+   602→  Utilisateurs        1 — ∞           Transactions
+   603→
+   604→  Transactions        1 — 1           Retraits
+   605→
+   606→  Transactions        1 — 1           Dépôts
+   607→  -----------------------------------------------------------------------
+   608→
+   609→15. Architecture technique recommandée
+   610→
+   611→15.1 Vue d'ensemble
+   612→
+   613→  -----------------------------------------------------------------------
+   614→  Couche              Choix recommandé                    Statut
+   615→  ------------------- ----------------------------------- ---------------
+   616→  Front-end mobile &  Flutter (Android, iOS, Web — base   Confirmé par le
+   617→  web                 de code unique)                     client
+   618→
+   619→  Back-end / API      Node.js + NestJS (TypeScript) —     Proposition — à
+   620→                      REST/GraphQL                        valider
+   621→
+   622→  Base de données     PostgreSQL                          Confirmé par le
+   623→                                                          client
+   624→
+   625→  Cache / files       Redis (sessions, files de           Proposition
+   626→  d'attente           notifications, rate-limiting)       
+   627→
+   628→  Stockage fichiers   S3-compatible (captures d'écran,    Proposition
+   629→                      justificatifs KYC)                  
+   630→
+   631→  Hébergement         Cloud (ex : AWS / OVH / Scaleway    À décider
+   632→                      selon zone cible Afrique)           
+   633→  -----------------------------------------------------------------------
+   634→
+   635→Remarque : le document source ne précisait pas de langage back-end.
+   636→Node.js/NestJS est proposé pour sa rapidité de mise en œuvre, son typage
+   637→fort (TypeScript) et sa compatibilité native avec la plupart des SDK
+   638→listés en section 13. Une alternative équivalente (Python/Django, ou
+   639→Laravel) reste possible sans remettre en cause le reste du cahier des
+   640→charges.
+   641→
+   642→15.2 Principes d'architecture
+   643→
+   644→-   API REST versionnée (/api/v1/...), documentée (OpenAPI/Swagger)
+   645→
+   646→-   Architecture modulaire par domaine (auth, campagnes, missions,
+   647→    wallet, paiements, notifications, messagerie, réputation, admin)
+   648→
+   649→-   Séparation claire entre logique métier et accès aux données (pattern
+   650→    repository/service)
+   651→
+   652→-   Files d'attente asynchrones pour les tâches longues (analyse OCR,
+   653→    envoi de notifications, paiements)
+   654→
+   655→-   Environnements distincts : développement, staging, production
+   656→
+   657→16. Plan de développement par phases
+   658→
+   659→Phase 1 — Fondations (MVP)
+   660→
+   661→-   Authentification (email/téléphone + Google/TikTok OAuth), gestion
+   662→    des 3 profils
+   663→
+   664→-   CRUD campagnes et missions (sans automatisation IA)
+   665→
+   666→-   Wallet basique (solde, historique)
+   667→
+   668→-   Dépôt/retrait via un seul prestataire de paiement (PayDunya)
+   669→
+   670→-   Back-office admin minimal (validation manuelle des campagnes et
+   671→    retraits)
+   672→
+   673→Phase 2 — Cœur métier
+   674→
+   675→-   Cycle complet de campagne (création → paiement → validation →
+   676→    publication → clôture)
+   677→
+   678→-   Système de missions multi-tâches (like, commentaire, abonnement,
+   679→    partage)
+   680→
+   681→-   Notifications push et email
+   682→
+   683→-   Messagerie interne promoteur/participant ↔ admin
+   684→
+   685→-   Système de réputation (calculs de base)
+   686→
+   687→Phase 3 — Automatisation et sécurité avancée
+   688→
+   689→-   Module IA de vérification des commentaires (OCR + matching de
+   690→    comptes)
+   691→
+   692→-   Anti-fraude : détection VPN, multi-comptes, device fingerprinting,
+   693→    captcha
+   694→
+   695→-   Double authentification (2FA)
+   696→
+   697→-   Tableau de bord analytique complet pour l'admin
+   698→
+   699→Phase 4 — Industrialisation
+   700→
+   701→-   Tests de charge et optimisation des performances
+   702→
+   703→-   Mise en place du monitoring et des alertes (logs centralisés)
+   704→
+   705→-   Documentation technique complète et passation
+   706→
+   707→17. Compétences ("skills") requises pour l'agent IA codeur
+   708→
+   709→Cette section liste les compétences techniques que l'agent de
+   710→développement (humain ou IA) doit maîtriser pour livrer ce projet. Si
+   711→l'agent est un assistant IA type Claude Code, ces éléments peuvent être
+   712→fournis comme fichiers SKILL.md dédiés dans le dépôt du projet, un par
+   713→domaine, pour guider ses choix d'implémentation.
+   714→
+   715→17.1 Développement mobile & web — Flutter
+   716→
+   717→-   Dart et Flutter : architecture par features, gestion d'état
+   718→    (Riverpod ou Bloc)
+   719→
+   720→-   Compilation multi-cible (Android, iOS, Web) depuis une base de code
+   721→    unique
+   722→
+   723→-   Intégration de SDK tiers (OAuth, paiement, notifications push,
+   724→    analytics)
+   725→
+   726→-   UI adaptative (mobile-first, responsive pour le web)
+   727→
+   728→17.2 Back-end & API
+   729→
+   730→-   Node.js / NestJS (ou équivalent) : structuration modulaire,
+   731→    injection de dépendances
+   732→
+   733→-   Conception d'API REST versionnées et documentées (Swagger/OpenAPI)
+   734→
+   735→-   Authentification JWT, gestion des refresh tokens, OAuth2 (Google,
+   736→    TikTok)
+   737→
+   738→-   Gestion de files d'attente asynchrones (ex : BullMQ + Redis) pour
+   739→    les traitements différés
+   740→
+   741→17.3 Base de données
+   742→
+   743→-   Modélisation relationnelle PostgreSQL (normalisation, contraintes,
+   744→    index)
+   745→
+   746→-   Écriture et gestion des migrations (ex : Prisma, TypeORM ou
+   747→    Sequelize)
+   748→
+   749→-   Requêtes transactionnelles pour les opérations financières (dépôt,
+   750→    blocage de budget, paiement)
+   751→
+   752→17.4 Paiements et finance
+   753→
+   754→-   Intégration API PayDunya (dépôt et retrait Mobile Money / carte)
+   755→
+   756→-   Gestion des états de transaction et de la réconciliation comptable
+   757→
+   758→-   Calcul et prélèvement automatique de la commission de plateforme
+   759→
+   760→-   Gestion de portefeuilles multi-soldes (disponible, en attente,
+   761→    bloqué)
+   762→
+   763→17.5 Intelligence artificielle / vision par ordinateur
+   764→
+   765→-   OCR et extraction de texte depuis des captures d'écran (noms de
+   766→    comptes, commentaires)
+   767→
+   768→-   Correspondance (matching) entre comptes détectés et participants
+   769→    inscrits
+   770→
+   771→-   Utilisation d'API vision existantes (Google Cloud Vision, AWS
+   772→    Textract) ou modèle vision-langage (ex. Claude, GPT-4V) selon le
+   773→    budget et les contraintes de confidentialité
+   774→
+   775→17.5 bis — IA de scoring de réputation (NLP)
+   776→
+   777→-   Analyse sémantique de la pertinence d'un commentaire par rapport au
+   778→    thème de la vidéo (similarité de texte / embeddings)
+   779→
+   780→-   Évaluation automatique de la qualité rédactionnelle (grammaire,
+   781→    longueur, cohérence)
+   782→
+   783→-   Détection de duplication / copier-coller entre commentaires
+   784→    (comparaison de similarité textuelle)
+   785→
+   786→-   Détection de spam, de liens non sollicités ou de contenus composés
+   787→    uniquement d'émojis
+   788→
+   789→-   Modération automatique : détection d'insultes, de discours haineux
+   790→    ou de contenu inapproprié
+   791→
+   792→-   Génération d'un score de 0 à 100 par commentaire, avec justification
+   793→    exploitable par l'administrateur
+   794→
+   795→-   Agrégation des scores individuels en une réputation globale par
+   796→    participant, recalculée à chaque mission
+   797→
+   798→-   Choix d'implémentation possible : modèle de langage (LLM) via API
+   799→    avec prompt structuré et sortie JSON, ou pipeline NLP dédié
+   800→    (embeddings + classifieur) selon coût et volume de commentaires à
+   801→    traiter
+   802→
+   803→17.6 Notifications & communication
+   804→
+   805→-   Intégration OneSignal (push), SendGrid/Mailgun/SES (email),
+   806→    Twilio/Infobip/Africa's Talking (SMS)
+   807→
+   808→-   Système de messagerie interne temps réel (WebSocket ou polling)
+   809→
+   810→17.7 Sécurité & anti-fraude
+   811→
+   812→-   Mise en œuvre JWT + refresh tokens, 2FA (TOTP ou SMS)
+   813→
+   814→-   Chiffrement au repos et en transit (HTTPS, hashing des mots de passe
+   815→    avec bcrypt/argon2)
+   816→
+   817→-   Détection de VPN/proxy, empreinte d'appareil (device
+   818→    fingerprinting), captcha (ex. reCAPTCHA/hCaptcha)
+   819→
+   820→-   Journalisation structurée et traçabilité des actions sensibles
+   821→    (audit log)
+   822→
+   823→17.8 DevOps & qualité
+   824→
+   825→-   Mise en place CI/CD (build, tests, déploiement automatisé)
+   826→
+   827→-   Tests unitaires et d'intégration sur les modules critiques (wallet,
+   828→    paiements, missions)
+   829→
+   830→-   Conteneurisation (Docker) et gestion des environnements
+   831→    (dev/staging/prod)
+   832→
+   833→-   Monitoring et alerting (logs centralisés, suivi des erreurs)
+   834→
+   835→18. Livrables attendus
+   836→
+   837→☐ Application Flutter (Android, iOS, Web) compilée et déployable
+   838→
+   839→☐ API back-end documentée (Swagger/OpenAPI)
+   840→
+   841→☐ Schéma de base de données PostgreSQL + scripts de migration
+   842→
+   843→☐ Back-office administrateur fonctionnel
+   844→
+   845→☐ Module d'intégration des paiements (PayDunya)
+   846→
+   847→☐ Module de vérification IA des commentaires (OCR + matching)
+   848→
+   849→☐ Documentation technique (architecture, déploiement, variables
+   850→d'environnement)
+   851→
+   852→☐ Jeu de tests (unitaires + intégration) sur les modules financiers et
+   853→missions
+   854→
+   855→19. Contraintes non-fonctionnelles
+   856→
+   857→-   Disponibilité : service accessible en continu, tolérance de panne
+   858→    sur les modules de paiement
+   859→
+   860→-   Performance : temps de réponse API < 500 ms sur les opérations
+   861→    courantes
+   862→
+   863→-   Scalabilité : architecture capable de monter en charge (files
+   864→    d'attente, cache)
+   865→
+   866→-   Conformité : respect des réglementations locales sur les paiements
+   867→    mobiles et la protection des données
+   868→
+   869→-   Confidentialité : les captures d'écran et données KYC doivent être
+   870→    stockées de façon sécurisée et accès restreint
+   871→
+   872→Annexe — Notes de rédaction
+   873→
+   874→Ce document a été structuré à partir des spécifications fournies par le
+   875→client (contenu métier des sections 1 à 14). Les sections 15 à 19
+   876→(architecture détaillée, plan de phases, compétences de l'agent IA,
+   877→livrables et contraintes non-fonctionnelles) ont été ajoutées pour
+   878→cadrer le travail d'un agent de développement, humain ou IA. Les points
+   879→marqués « à valider » ou « proposition » doivent être confirmés avec le
+   880→client avant le démarrage du développement.
+   881→skills ---
+   882→
+   883→name: ai-reputation-scoring
+   884→
+   885→description: "Utiliser ce skill pour le module d'analyse IA de la
+   886→qualité des commentaires et le calcul de réputation des participants de
+   887→Boostok. Déclencheurs : mention de score de commentaire, réputation,
+   888→qualité de commentaire, spam, ou pertinence."
+   889→
+   890→---
+   891→
+   892→# IA de scoring de réputation (NLP) — Boostok
+   893→
+   894→## Contexte projet
+   895→
+   896→Voir cahier des charges §11 pour la spécification complète. Chaque
+   897→commentaire publié par un participant reçoit un score de 0 à 100 basé
+   898→sur sa pertinence et sa qualité ; ces scores alimentent une réputation
+   899→globale par participant.
+   900→
+   901→## Critères de scoring à implémenter (§11.1)
+   902→
+   903→- Pertinence du commentaire par rapport au thème/contenu de la vidéo
+   904→
+   905→- Qualité rédactionnelle (grammaire, cohérence)
+   906→
+   907→- Longueur du commentaire
+   908→
+   909→- Originalité (détection de copier-coller / commentaires dupliqués entre
+   910→participants)
+   911→
+   912→- Détection de spam, de liens non sollicités, ou de contenu composé
+   913→uniquement d'émojis
+   914→
+   915→- Modération : absence d'insultes, de discours haineux ou de contenu
+   916→inapproprié
+   917→
+   918→## Exemples de référence (§11.2 — à utiliser pour calibrer/tester le
+   919→modèle)
+   920→
+   921→| Commentaire | Score attendu |
+   922→
+   923→|---|---|
+   924→
+   925→| "Cette vidéo explique très bien les étapes pour créer une campagne
+   926→publicitaire. Merci pour ces conseils." | ~98/100 |
+   927→
+   928→| "J'ai essayé cette méthode et elle fonctionne parfaitement. Merci pour
+   929→le partage !" | ~92/100 |
+   930→
+   931→| "Cool 👍" | ~35/100 |
+   932→
+   933→| "First 🔥🔥" | ~15/100 |
+   934→
+   935→| "Suivez-moi svp" | ~0/100 |
+   936→
+   937→## Implémentation recommandée
+   938→
+   939→- Approche pragmatique : appel à un LLM avec un prompt structuré
+   940→demandant une sortie JSON stricte `{ score: number, raisons: string[],
+   941→decision: "valider" | "refuser" | "a_verifier" }`, en fournissant le
+   942→thème/résumé de la vidéo en contexte.
+   943→
+   944→- Alternative à plus fort volume : pipeline NLP dédié (embeddings de
+   945→similarité texte-vidéo + classifieur spam/toxicité) pour réduire le coût
+   946→par commentaire si le volume devient important.
+   947→
+   948→- Détection de duplication : comparer chaque nouveau commentaire aux
+   949→commentaires précédents sur la même mission/campagne (similarité
+   950→textuelle, pas seulement égalité stricte).
+   951→
+   952→- Toujours stocker la justification du score (`raisons`), pas seulement
+   953→le chiffre — l'admin doit pouvoir comprendre la décision (§11.5).
+   954→
+   955→## Calcul de la réputation globale (§11.3)
+   956→
+   957→Combiner, par participant :
+   958→
+   959→- Taux de missions validées
+   960→
+   961→- Qualité moyenne des commentaires (moyenne des scores)
+   962→
+   963→- Respect des consignes de chaque mission
+   964→
+   965→- Nombre de commentaires refusés
+   966→
+   967→- Nombre de signalements pour spam/abus
+   968→
+   969→Recalculer la réputation à chaque nouvelle mission traitée, pas
+   970→seulement en tâche périodique — elle doit refléter l'activité récente.
+   971→
+   972→## Effets de la réputation à câbler ailleurs dans le produit (§11.4)
+   973→
+   974→- Accès prioritaire aux nouvelles missions pour les hauts scores
+   975→
+   976→- Plafonds de gains plus élevés
+   977→
+   978→- Badge de confiance affiché côté Flutter
+   979→
+   980→- Avertissement puis suspension/bannissement en cas de commentaires
+   981→hors-sujet répétés (décision finale toujours admin, §11.5)
+   982→
+   983→## Pièges à éviter
+   984→
+   985→- Ne jamais laisser l'IA déclencher seule une sanction définitive
+   986→(suspension, bannissement) — toujours une confirmation admin.
+   987→
+   988→- Ne pas resservir un score de commentaire isolé comme réputation
+   989→globale — ce sont deux niveaux distincts (score par commentaire vs.
+   990→réputation agrégée dans le temps).
+   991→
+   992→- Attention aux faux positifs sur les langues/expressions locales
+   993→(expressions courtes mais légitimes) — prévoir un seuil "à vérifier
+   994→manuellement" plutôt qu'un simple binaire validé/refusé pour les scores
+   995→intermédiaires.
+   996→
+   997→## Checklist avant de livrer ce module
+   998→
+   999→- [ ] Sortie du modèle toujours structurée (score + raisons + décision
+  1000→proposée)
+  1001→
+  1002→- [ ] Détection de copier-coller entre participants sur une même mission
+  1003→
+  1004→- [ ] Réputation recalculée à chaque mission traitée
+  1005→
+  1006→- [ ] Aucune sanction définitive automatique sans validation admin
+  1007→
+  1008→---
+  1009→
+  1010→name: ai-vision-ocr
+  1011→
+  1012→description: "Utiliser ce skill pour le module de vérification IA des
+  1013→missions par capture d'écran de Boostok : extraction des noms de comptes
+  1014→ayant commenté/liké, et correspondance avec les participants inscrits.
+  1015→Déclencheurs : mention d'OCR, de capture d'écran, de preuve de mission,
+  1016→ou de matching de comptes."
+  1017→
+  1018→---
+  1019→
+  1020→# IA de validation des missions par capture d'écran (OCR) — Boostok
+  1021→
+  1022→## Contexte projet
+  1023→
+  1024→Voir cahier des charges §6. Ce module est distinct du scoring de
+  1025→réputation (skill `ai-reputation-scoring`) : ici, l'objectif est
+  1026→uniquement d'identifier QUI a réalisé la tâche (commentaire, like,
+  1027→abonnement) à partir d'une image, pas d'évaluer la qualité du
+  1028→commentaire.
+  1029→
+  1030→## Flux attendu
+  1031→
+  1032→1. L'admin (ou le promoteur) uploade une capture d'écran des
+  1033→commentaires/de la vidéo comme preuve.
+  1034→
+  1035→2. Le module OCR extrait le texte visible : noms de comptes, contenu des
+  1036→commentaires.
+  1037→
+  1038→3. Le système compare les noms de comptes extraits à la liste des
+  1039→participants inscrits sur cette mission (`Participants_Missions`).
+  1040→
+  1041→4. Les commentaires extraits sont transmis au module de scoring de
+  1042→réputation (skill `ai-reputation-scoring`) pour évaluation qualité.
+  1043→
+  1044→5. L'admin consulte un rapport consolidé (comptes reconnus / non
+  1045→reconnus, score qualité) et valide manuellement la rémunération.
+  1046→
+  1047→## Choix techniques
+  1048→
+  1049→- API vision recommandées : Google Cloud Vision (OCR) ou AWS Textract,
+  1050→pour un coût prévisible et une précision élevée sur du texte d'interface
+  1051→(UI de réseaux sociaux).
+  1052→
+  1053→- Alternative : modèle vision-langage multimodal (ex. Claude, GPT-4V)
+  1054→via prompt structuré demandant une sortie JSON — plus flexible pour
+  1055→gérer les mises en page variées, mais coût par appel généralement plus
+  1056→élevé.
+  1057→
+  1058→- Le matching nom-de-compte ↔ participant doit tolérer les variations
+  1059→mineures (casse, espaces, caractères spéciaux, troncature d'affichage) —
+  1060→utiliser une distance de similarité (ex. Levenshtein) avec un seuil, pas
+  1061→une égalité stricte.
+  1062→
+  1063→## Ce que le module doit renvoyer à l'admin
+  1064→
+  1065→- Liste des comptes détectés dans l'image, avec le texte brut extrait
+  1066→
+  1067→- Statut de correspondance par participant inscrit : trouvé / non trouvé
+  1068→/ correspondance partielle (à confirmer manuellement)
+  1069→
+  1070→- Le rapport doit toujours permettre une confirmation ou correction
+  1071→manuelle — l'IA ne valide jamais seule un paiement (§6, §11.5).
+  1072→
+  1073→## Pièges à éviter
+  1074→
+  1075→- Ne pas rémunérer automatiquement sur la seule base du résultat OCR —
+  1076→l'administrateur garde toujours le dernier mot.
+  1077→
+  1078→- Ne pas traiter la capture d'écran de façon synchrone dans la requête
+  1079→HTTP d'upload — utiliser une file d'attente asynchrone (le traitement
+  1080→OCR peut prendre plusieurs secondes).
+  1081→
+  1082→- Prévoir un format d'erreur clair quand l'image est illisible ou de
+  1083→mauvaise qualité, plutôt que de renvoyer un résultat vide sans
+  1084→explication.
+  1085→
+  1086→## Checklist avant de livrer ce module
+  1087→
+  1088→- [ ] Traitement OCR en tâche asynchrone (file d'attente), pas bloquant
+  1089→pour l'utilisateur
+  1090→
+  1091→- [ ] Matching tolérant aux variations mineures de nom de compte
+  1092→
+  1093→- [ ] Rapport exploitable par l'admin avec possibilité de correction
+  1094→manuelle
+  1095→
+  1096→- [ ] Aucun paiement déclenché automatiquement sans validation admin
+  1097→explicite
+  1098→
+  1099→---
+  1100→
+  1101→name: backend-api
+  1102→
+  1103→description: "Utiliser ce skill pour toute tâche sur l'API back-end de
+  1104→Boostok : endpoints, authentification, logique métier des
+  1105→campagnes/missions/wallet, ou intégration des SDK serveur (paiement,
+  1106→notifications). Déclencheurs : mention d'un endpoint, d'un controller,
+  1107→d'un service, du dossier src/, ou d'une route API."
+  1108→
+  1109→---
+  1110→
+  1111→# Back-end & API — Boostok
+  1112→
+  1113→## Contexte projet
+  1114→
+  1115→Stack proposée : Node.js + NestJS (TypeScript), API REST versionnée
+  1116→(`/api/v1/...`), documentée en OpenAPI/Swagger. Voir cahier des charges
+  1117→§15 — si le projet utilise finalement Python/Django ou Laravel, les
+  1118→principes ci-dessous restent valables, seule la syntaxe change.
+  1119→
+  1120→## Architecture attendue
+  1121→
+  1122→- Un module NestJS par domaine métier : `auth`, `users`, `campagnes`,
+  1123→`missions`, `wallet`, `paiements`, `notifications`, `messagerie`,
+  1124→`reputation`, `admin`.
+  1125→
+  1126→- Chaque module : `controller` (HTTP) → `service` (logique métier) →
+  1127→`repository`/`entity` (accès données). Ne jamais mettre de logique
+  1128→métier dans un controller.
+  1129→
+  1130→- DTO + validation (class-validator) sur chaque endpoint entrant —
+  1131→aucune donnée non validée ne doit atteindre la couche service.
+  1132→
+  1133→- Toutes les routes protégées par un guard JWT + un guard de rôle
+  1134→(admin/promoteur/participant), voir skill `security-antifraude`.
+  1135→
+  1136→## Règles métier critiques à respecter
+  1137→
+  1138→- **Budget de campagne** (§3.2, §4) : le budget est bloqué (débité du
+  1139→solde disponible vers le solde bloqué) au moment de la création, PAS à
+  1140→la validation admin. Toute création de campagne doit être
+  1141→transactionnelle : si le blocage du budget échoue, la campagne n'est pas
+  1142→créée.
+  1143→
+  1144→- **Cycle de campagne** (§4) : implémenter comme une machine à états
+  1145→explicite (ex. enum `CampagneStatus`: `brouillon → en_attente_validation
+  1146→→ publiée → terminée → refusée/suspendue`). Ne jamais autoriser de
+  1147→transition qui saute une étape depuis l'API — valider les transitions
+  1148→autorisées côté service.
+  1149→
+  1150→- **Missions obligatoires** (§5) : une mission n'est marquée "réalisée"
+  1151→que si toutes ses sous-tâches sont cochées. Stocker l'état de chaque
+  1152→sous-tâche, pas seulement un booléen global.
+  1153→
+  1154→- **Paiement automatique** (§4, §8) : le versement au participant doit
+  1155→être déclenché automatiquement après validation (par l'admin ou par le
+  1156→pipeline IA + confirmation admin, voir skills `ai-vision-ocr` et
+  1157→`ai-reputation-scoring`), jamais par une action manuelle séparée
+  1158→oubliable.
+  1159→
+  1160→- **Commission plateforme** (§7) : calculée et prélevée automatiquement
+  1161→à chaque paiement de mission — ne pas la calculer a posteriori en
+  1162→reporting.
+  1163→
+  1164→## Intégrations API externes (§13)
+  1165→
+  1166→- Paiement : PayDunya (dépôt/retrait Mobile Money, carte) — isoler ce
+  1167→fournisseur derrière une interface `PaymentProvider` interne, pour
+  1168→pouvoir en ajouter d'autres sans toucher au reste du code.
+  1169→
+  1170→- Auth : Google OAuth, TikTok OAuth.
+  1171→
+  1172→- Notifications : OneSignal (push), SendGrid/Mailgun/SES (email),
+  1173→Twilio/Infobip/Africa's Talking (SMS).
+  1174→
+  1175→- Toujours traiter les webhooks entrants (confirmation de paiement,
+  1176→etc.) de façon idempotente — un même webhook peut arriver plusieurs
+  1177→fois.
+  1178→
+  1179→## Pièges à éviter
+  1180→
+  1181→- Ne jamais faire confiance à un montant envoyé par le client Flutter
+  1182→pour un paiement — toujours recalculer côté serveur à partir des paliers
+  1183→de budget définis en base.
+  1184→
+  1185→- Ne pas traiter les opérations financières (blocage budget, paiement,
+  1186→retrait) hors transaction SQL.
+  1187→
+  1188→- Ne pas appeler directement les SDK tiers depuis les controllers —
+  1189→passer par des services dédiés, mockables en test.
+  1190→
+  1191→## Checklist avant de livrer un endpoint
+  1192→
+  1193→- [ ] DTO validé, erreurs renvoyées de façon cohérente (format d'erreur
+  1194→unique pour toute l'API)
+  1195→
+  1196→- [ ] Documenté dans Swagger avec exemples
+  1197→
+  1198→- [ ] Opérations financières encapsulées dans une transaction
+  1199→
+  1200→- [ ] Testé avec un utilisateur de chaque rôle (accès refusé pour les
+  1201→rôles non autorisés)
+  1202→
+  1203→--
+  1204→
+  1205→name: database-postgresql
+  1206→
+  1207→description: "Utiliser ce skill pour toute tâche de modélisation,
+  1208→migration ou requête sur la base PostgreSQL de Boostok : création de
+  1209→tables, relations, index, ou requêtes touchant aux opérations
+  1210→financières. Déclencheurs : mention de migration, schéma, table, ou
+  1211→requête SQL."
+  1212→
+  1213→---
+  1214→
+  1215→# Base de données PostgreSQL — Boostok
+  1216→
+  1217→## Contexte projet
+  1218→
+  1219→Voir cahier des charges §14 pour la liste des tables et §14.1 pour les
+  1220→relations. Tables principales : Utilisateurs, Profils, Portefeuilles,
+  1221→Transactions, Campagnes, Missions, Participants_Missions, Commentaires,
+  1222→Retraits, Dépôts, Notifications, Messages, Historique, Logs.
+  1223→
+  1224→## Principes de modélisation
+  1225→
+  1226→- Une table `Utilisateurs` commune, avec une table `Profils` en 1—∞ pour
+  1227→gérer les données spécifiques par rôle (admin/promoteur/participant)
+  1228→plutôt que des colonnes nullable partout.
+  1229→
+  1230→- `Wallet` en relation 1—1 avec `Utilisateurs`, avec au minimum les
+  1231→colonnes : `solde_disponible`, `solde_attente`, `solde_bloque`,
+  1232→`devise`. Ne jamais stocker un solde "gains" calculé séparément qui
+  1233→pourrait diverger — le dériver des transactions si besoin d'historique.
+  1234→
+  1235→- `Transactions` comme table pivot : chaque `Depot` et chaque `Retrait`
+  1236→est une transaction (1—1), ce qui donne un historique unique et audité
+  1237→de tout mouvement d'argent.
+  1238→
+  1239→- `Participants_Missions` en table d'association ∞—∞ entre `Missions` et
+  1240→`Utilisateurs` (participants), avec son propre statut (acceptée / en
+  1241→cours / réalisée / validée / refusée) — ne pas dupliquer ce statut dans
+  1242→`Missions`.
+  1243→
+  1244→- `Commentaires` liée à `Participants_Missions`, avec les colonnes
+  1245→nécessaires au scoring IA : score (0-100), justification, statut de
+  1246→modération (voir skill `ai-reputation-scoring`).
+  1247→
+  1248→## Migrations
+  1249→
+  1250→- Utiliser un outil de migration versionné (Prisma, TypeORM ou Sequelize
+  1251→selon le choix back-end) — jamais de modification manuelle du schéma en
+  1252→production.
+  1253→
+  1254→- Chaque migration doit être réversible (up/down) sauf raison explicite
+  1255→documentée.
+  1256→
+  1257→## Intégrité et contraintes
+  1258→
+  1259→- Contraintes `CHECK` sur les soldes (`solde_disponible >= 0`, etc.) —
+  1260→ne pas compter uniquement sur la logique applicative.
+  1261→
+  1262→- Clés étrangères avec `ON DELETE RESTRICT` par défaut sur les tables
+  1263→financières (ne jamais supprimer en cascade une transaction ou un
+  1264→utilisateur ayant un historique financier) ; utiliser plutôt un flag
+  1265→`suspendu`/`banni`/`supprime_le`.
+  1266→
+  1267→- Index sur les colonnes de filtrage fréquent : `statut` (campagnes,
+  1268→missions, transactions), `utilisateur_id`, `created_at`.
+  1269→
+  1270→## Pièges à éviter
+  1271→
+  1272→- Ne pas stocker les montants en `float` — utiliser `numeric(12,2)` ou
+  1273→équivalent pour éviter les erreurs d'arrondi sur l'argent.
+  1274→
+  1275→- Ne pas modéliser le statut de mission comme un simple booléen
+  1276→"terminé" — le cycle a plusieurs étapes distinctes (§4, §6) qui doivent
+  1277→être traçables.
+  1278→
+  1279→- Ne pas oublier la table `Logs`/`Historique` pour l'audit anti-fraude
+  1280→(§12) — chaque action sensible (retrait validé, campagne approuvée,
+  1281→compte banni) doit y laisser une trace horodatée avec l'auteur.
+  1282→
+  1283→## Checklist avant de livrer un schéma
+  1284→
+  1285→- [ ] Tous les montants en type numérique exact, jamais float
+  1286→
+  1287→- [ ] Contraintes CHECK sur les soldes et statuts (enum contraint en
+  1288→base ou au niveau applicatif)
+  1289→
+  1290→- [ ] Migration testée dans les deux sens (up puis down)
+  1291→
+  1292→- [ ] Index sur les colonnes utilisées dans les requêtes de tableau de
+  1293→bord admin (§3.1)
+  1294→
+  1295→---
+  1296→
+  1297→name: devops-quality
+  1298→
+  1299→description: "Utiliser ce skill pour toute tâche de CI/CD, tests,
+  1300→conteneurisation ou monitoring de Boostok. Déclencheurs : mention de
+  1301→Docker, pipeline, déploiement, tests, ou monitoring."
+  1302→
+  1303→---
+  1304→
+  1305→# DevOps & qualité — Boostok
+  1306→
+  1307→## Contexte projet
+  1308→
+  1309→Voir cahier des charges §16 (phase 4) et §19 (contraintes
+  1310→non-fonctionnelles). Projet multi-composants : app Flutter + API
+  1311→back-end + base PostgreSQL + modules IA asynchrones.
+  1312→
+  1313→## Environnements
+  1314→
+  1315→- Trois environnements distincts : développement, staging, production —
+  1316→jamais de test manuel directement en production, en particulier sur les
+  1317→modules financiers (wallet, paiements).
+  1318→
+  1319→- Variables d'environnement pour tous les secrets (clés PayDunya,
+  1320→OneSignal, SendGrid, JWT secret, clés OAuth) — jamais en dur dans le
+  1321→code ni committées.
+  1322→
+  1323→## CI/CD
+  1324→
+  1325→- Pipeline minimal : lint → tests unitaires → build → tests
+  1326→d'intégration → déploiement (manuel ou automatique en staging, manuel
+  1327→validé en production).
+  1328→
+  1329→- Bloquer le merge/déploiement si les tests sur les modules financiers
+  1330→échouent (priorité absolue par rapport aux autres modules).
+  1331→
+  1332→## Tests à prioriser
+  1333→
+  1334→- Modules critiques en premier : wallet (blocage/déblocage de solde),
+  1335→cycle de campagne (transitions d'état), paiement de mission
+  1336→(déclenchement + commission).
+  1337→
+  1338→- Tests d'intégration sur les webhooks de paiement (idempotence —
+  1339→rejouer deux fois le même webhook ne doit pas payer deux fois).
+  1340→
+  1341→- Tests de non-régression sur les guards de rôle (un participant ne doit
+  1342→jamais accéder à une route admin, même par contournement d'URL).
+  1343→
+  1344→## Conteneurisation & monitoring
+  1345→
+  1346→- Docker pour l'API et ses dépendances (Redis, éventuel worker de file
+  1347→d'attente) ; docker-compose pour l'environnement de développement local.
+  1348→
+  1349→- Monitoring : logs centralisés, alerte sur les échecs de paiement, les
+  1350→files d'attente qui s'accumulent (traitement OCR/IA en retard), et les
+  1351→temps de réponse API (§19 : cible < 500 ms sur les opérations
+  1352→courantes).
+  1353→
+  1354→## Pièges à éviter
+  1355→
+  1356→- Ne pas déployer de changement sur les modules financiers sans
+  1357→couverture de test correspondante, même en cas d'urgence.
+  1358→
+  1359→- Ne pas laisser les files d'attente asynchrones (OCR, notifications)
+  1360→silencieuses en cas d'échec — toujours une alerte et une stratégie de
+  1361→retry/dead-letter queue.
+  1362→
+  1363→## Checklist avant chaque mise en production
+  1364→
+  1365→- [ ] Tests unitaires + intégration passants, en particulier sur
+  1366→wallet/paiements/campagnes
+  1367→
+  1368→- [ ] Aucun secret en dur, tous en variables d'environnement
+  1369→
+  1370→- [ ] Monitoring actif sur les files d'attente et les temps de réponse
+  1371→
+  1372→- [ ] Plan de rollback documenté pour la version déployée
+  1373→
+  1374→---
+  1375→
+  1376→name: flutter-mobile
+  1377→
+  1378→description: "Utiliser ce skill pour toute tâche touchant à
+  1379→l'application Flutter de Boostok : écrans (Admin, Promoteur,
+  1380→Participant), navigation, gestion d'état, ou intégration de SDK tiers
+  1381→(OAuth, paiement, push, analytics) côté client. Déclencheurs : mention
+  1382→d'un écran, d'un widget, d'une page, du dossier lib/, ou d'une build
+  1383→Android/iOS/Web."
+  1384→
+  1385→---
+  1386→
+  1387→# Flutter mobile & web — Boostok
+  1388→
+  1389→## Contexte projet
+  1390→
+  1391→Boostok est une app à 3 profils (Administrateur, Promoteur, Participant)
+  1392→qui doit tourner sur Android, iOS et Web à partir d'une seule base de
+  1393→code Flutter. Voir le cahier des charges §3 pour le détail fonctionnel
+  1394→par profil.
+  1395→
+  1396→## Architecture attendue
+  1397→
+  1398→- **Structure par feature**, pas par type de fichier :
+  1399→
+  1400→ 
+  1401→`lib/features/{auth,campagnes,missions,wallet,notifications,messagerie,reputation,admin}/`
+  1402→
+  1403→  chaque feature contient ses propres `screens/`, `widgets/`, `models/`,
+  1404→`providers` (ou `bloc`).
+  1405→
+  1406→- **Gestion d'état** : Riverpod (recommandé) ou Bloc. Ne pas mélanger
+  1407→les deux dans le même module.
+  1408→
+  1409→- **Routing** : go_router avec routes nommées et guards par rôle
+  1410→(admin/promoteur/participant) — un participant ne doit jamais pouvoir
+  1411→naviguer vers un écran admin même via une deep link.
+  1412→
+  1413→- **Couche API** : un client HTTP unique (dio recommandé) avec
+  1414→intercepteur JWT (attache le token, gère le refresh automatique,
+  1415→redirige vers login si 401).
+  1416→
+  1417→## Points spécifiques au projet
+  1418→
+  1419→- **Sélecteur de budget de campagne** (§3.2) : le montant n'est PAS un
+  1420→champ de saisie libre, c'est une liste de paliers prédéfinis (chips ou
+  1421→dropdown) — valider côté UI ET côté API.
+  1422→
+  1423→- **Écran de mission** : chaque tâche (regarder, liker, commenter,
+  1424→s'abonner, partager) doit être cochée individuellement et TOUTES sont
+  1425→obligatoires avant de pouvoir soumettre la mission comme terminée (§5).
+  1426→
+  1427→- **Upload de preuve** (§6) : le flux de validation repose sur une
+  1428→capture d'écran envoyée par l'admin/promoteur — prévoir un composant
+  1429→d'upload d'image réutilisable (compression avant envoi,
+  1430→prévisualisation).
+  1431→
+  1432→- **Wallet** : afficher distinctement les 3 soldes (disponible / en
+  1433→attente / bloqué) — ne jamais les fusionner en un seul chiffre, ce sont
+  1434→des états différents dans le cycle métier (§7).
+  1435→
+  1436→- **Web** : les intégrations OAuth (Google, TikTok) et paiement
+  1437→diffèrent entre mobile (SDK natif / deep link) et web
+  1438→(redirection/popup) — prévoir une abstraction par plateforme (`kIsWeb`).
+  1439→
+  1440→## Pièges à éviter
+  1441→
+  1442→- Ne pas coder en dur les libellés de statut ("En attente", "Validé",
+  1443→"Refusé") à plusieurs endroits — centraliser dans un enum partagé avec
+  1444→le back-end (mêmes valeurs des deux côtés).
+  1445→
+  1446→- Ne pas faire d'appels API directement depuis les widgets — toujours
+  1447→passer par la couche service/provider, pour permettre les tests et le
+  1448→mock.
+  1449→
+  1450→- Prévoir le offline/erreur réseau sur les écrans financiers (wallet,
+  1451→retrait) : ne jamais donner l'impression qu'une opération a réussi sans
+  1452→confirmation du back-end.
+  1453→
+  1454→## Checklist avant de livrer un écran
+  1455→
+  1456→- [ ] Fonctionne sur Android, iOS et Web (au minimum testé en responsive
+  1457→web)
+  1458→
+  1459→- [ ] Respecte le guard de rôle (un profil ne voit que ce qui le
+  1460→concerne)
+  1461→
+  1462→- [ ] Gère les 3 états : chargement / succès / erreur
+  1463→
+  1464→- [ ] Les montants et soldes utilisent le même format que le back-end
+  1465→(devise, arrondi)
+  1466→
+  1467→---
+  1468→
+  1469→name: notifications-messaging
+  1470→
+  1471→description: "Utiliser ce skill pour toute tâche liée aux notifications
+  1472→push/email ou à la messagerie interne de Boostok. Déclencheurs : mention
+  1473→de OneSignal, SendGrid, Mailgun, SMS, push, ou messagerie."
+  1474→
+  1475→---
+  1476→
+  1477→# Notifications & messagerie — Boostok
+  1478→
+  1479→## Contexte projet
+  1480→
+  1481→Voir cahier des charges §9 (Notifications) et §10 (Messagerie). Canaux :
+  1482→push (OneSignal), email (SendGrid/Mailgun/SES), SMS optionnel
+  1483→(Twilio/Infobip/Africa's Talking).
+  1484→
+  1485→## Événements déclencheurs à câbler (§9)
+  1486→
+  1487→- Nouvelle mission disponible
+  1488→
+  1489→- Mission validée
+  1490→
+  1491→- Retrait accepté
+  1492→
+  1493→- Campagne terminée
+  1494→
+  1495→Prévoir également (non listés explicitement mais cohérents avec le cycle
+  1496→métier) : campagne approuvée/refusée par l'admin, retrait refusé,
+  1497→avertissement de réputation (§11.4).
+  1498→
+  1499→## Architecture recommandée
+  1500→
+  1501→- Centraliser l'envoi dans un service `NotificationService` unique
+  1502→appelé depuis les autres modules métier — ne jamais appeler
+  1503→OneSignal/SendGrid directement depuis un controller.
+  1504→
+  1505→- Traiter l'envoi de façon asynchrone (file d'attente) pour ne jamais
+  1506→bloquer une réponse API sur un envoi de notification.
+  1507→
+  1508→- Templates de message centralisés et versionnés, pas de texte en dur
+  1509→dispersé dans le code.
+  1510→
+  1511→- Respecter les préférences de canal de l'utilisateur si l'app en
+  1512→propose (opt-out email, etc.).
+  1513→
+  1514→## Messagerie interne (§10)
+  1515→
+  1516→- Deux canaux distincts : Promoteur ↔ Admin, Participant ↔ Admin. Pas de
+  1517→messagerie directe Promoteur ↔ Participant (non spécifiée, à ne pas
+  1518→ajouter sans validation client).
+  1519→
+  1520→- Prévoir un statut lu/non lu et un historique persistant par
+  1521→conversation.
+  1522→
+  1523→- Temps réel via WebSocket recommandé pour l'expérience admin (volume de
+  1524→messages potentiellement élevé), polling acceptable en V1.
+  1525→
+  1526→## Pièges à éviter
+  1527→
+  1528→- Ne pas envoyer les notifications de façon synchrone dans le chemin
+  1529→critique d'une opération financière (un échec d'envoi ne doit jamais
+  1530→faire échouer un paiement).
+  1531→
+  1532→- Ne pas dupliquer la logique de formatage de message entre email et
+  1533→push — un seul point de génération de contenu, adapté par canal à
+  1534→l'envoi.
+  1535→
+  1536→## Checklist avant de livrer
+  1537→
+  1538→- [ ] Chaque événement métier déclenche l'envoi via le service
+  1539→centralisé, pas d'appel direct au SDK
+  1540→
+  1541→- [ ] Envoi asynchrone, ne bloque jamais une transaction métier
+  1542→
+  1543→- [ ] Historique de messagerie persistant et consultable côté admin
+  1544→
+  1545→---
+  1546→
+  1547→name: payments-wallet
+  1548→
+  1549→description: "Utiliser ce skill pour toute tâche liée aux paiements,
+  1550→dépôts, retraits, ou au portefeuille (wallet) de Boostok. Déclencheurs :
+  1551→mention de PayDunya, Mobile Money, dépôt, retrait, solde, commission, ou
+  1552→facture."
+  1553→
+  1554→---
+  1555→
+  1556→# Paiements & Wallet — Boostok
+  1557→
+  1558→## Contexte projet
+  1559→
+  1560→Voir cahier des charges §7 (Wallet), §8 (Paiements) et §13 (APIs).
+  1561→Fournisseur de paiement : PayDunya (Mobile Money + carte pour
+  1562→l'Afrique). Chaque utilisateur (promoteur ou participant) a un wallet
+  1563→avec 3 soldes distincts.
+  1564→
+  1565→## Flux financier de référence
+  1566→
+  1567→```
+  1568→
+  1569→Promoteur : Dépôt → Wallet (solde disponible) → Création campagne →
+  1570→Montant transféré en solde bloqué
+  1571→
+  1572→          → Mission validée → Paiement participant (débit solde
+  1573→bloqué) + Commission Boostok
+  1574→
+  1575→Participant : Paiement reçu → solde disponible (ou en attente selon
+  1576→règle de délai) → Demande de retrait → Mobile Money
+  1577→
+  1578→```
+  1579→
+  1580→## Règles à implémenter strictement
+  1581→
+  1582→- **Blocage à la création** (§3.2, §7) : dès qu'une campagne est créée,
+  1583→le budget correspondant passe de `solde_disponible` à `solde_bloque` du
+  1584→promoteur. Si le solde disponible est insuffisant, la création de
+  1585→campagne doit échouer AVANT toute autre étape.
+  1586→
+  1587→- **Paliers de budget prédéfinis** : le montant n'est jamais une saisie
+  1588→libre — valider côté API contre la liste des paliers configurés, même si
+  1589→le client Flutter envoie une valeur différente.
+  1590→
+  1591→- **Commission** : prélevée automatiquement à chaque paiement de
+  1592→mission, jamais calculée après coup. Stocker le taux de commission en
+  1593→configuration (pas en dur dans le code) pour pouvoir l'ajuster.
+  1594→
+  1595→- **Statuts de transaction** (§8) : `en_attente`, `validé`, `refusé` —
+  1596→toute transition doit être journalisée (qui, quand, pourquoi) pour
+  1597→l'audit anti-fraude.
+  1598→
+  1599→- **Retraits** : uniquement Mobile Money. Un retrait passe par une
+  1600→validation admin manuelle (§3.1) avant exécution effective auprès de
+  1601→PayDunya — ne jamais déclencher l'envoi réel de fonds sans cette
+  1602→validation.
+  1603→
+  1604→- **Facture promoteur** (§3.2) : générer un PDF téléchargeable à chaque
+  1605→campagne financée, avec montant, commission, et référence de
+  1606→transaction.
+  1607→
+  1608→## Intégration PayDunya
+  1609→
+  1610→- Isoler l'appel PayDunya derrière une interface interne
+  1611→(`PaymentProvider`) pour permettre l'ajout d'un second fournisseur plus
+  1612→tard sans casser le reste du code.
+  1613→
+  1614→- Traiter les webhooks de confirmation PayDunya de façon idempotente (un
+  1615→même événement peut être renvoyé plusieurs fois par le fournisseur).
+  1616→
+  1617→- Ne jamais faire confiance uniquement à la réponse synchrone de l'appel
+  1618→de paiement — le statut définitif vient du webhook.
+  1619→
+  1620→## Pièges à éviter
+  1621→
+  1622→- Ne pas faire d'opération sur les soldes hors transaction SQL (risque
+  1623→de double dépense ou de solde incohérent en cas d'erreur en cours de
+  1624→route).
+  1625→
+  1626→- Ne pas confondre "solde en attente" et "solde bloqué" : le premier
+  1627→concerne un gain participant pas encore libéré, le second concerne un
+  1628→budget promoteur engagé sur une campagne en cours.
+  1629→
+  1630→- Ne pas exposer de détails bancaires bruts (numéros de carte, etc.)
+  1631→dans les logs ou réponses API.
+  1632→
+  1633→## Checklist avant de livrer une fonctionnalité de paiement
+  1634→
+  1635→- [ ] Toute opération sur un solde est atomique (transaction SQL)
+  1636→
+  1637→- [ ] Le montant est revalidé côté serveur contre les paliers/règles
+  1638→définis en base
+  1639→
+  1640→- [ ] Le webhook du fournisseur est traité de façon idempotente
+  1641→
+  1642→- [ ] Chaque mouvement d'argent laisse une trace dans `Transactions` et
+  1643→`Logs`
+  1644→
+  1645→---
+  1646→
+  1647→name: security-antifraude
+  1648→
+  1649→description: "Utiliser ce skill pour toute tâche liée à
+  1650→l'authentification, aux autorisations, ou à l'anti-fraude de Boostok.
+  1651→Déclencheurs : mention de JWT, OAuth, 2FA, captcha, VPN, multi-comptes,
+  1652→ou device fingerprinting."
+  1653→
+  1654→---
+  1655→
+  1656→# Sécurité & anti-fraude — Boostok
+  1657→
+  1658→## Contexte projet
+  1659→
+  1660→Voir cahier des charges §12. Trois modes de connexion (email, téléphone,
+  1661→Google/TikTok OAuth), 2FA, JWT, chiffrement, logs, et un volet
+  1662→anti-fraude spécifique (le modèle économique de Boostok — paiement par
+  1663→mission — est une cible naturelle pour les faux comptes).
+  1664→
+  1665→## Authentification
+  1666→
+  1667→- JWT avec access token court (ex. 15 min) + refresh token plus long
+  1668→stocké de façon sécurisée (httpOnly côté web, stockage sécurisé côté
+  1669→mobile).
+  1670→
+  1671→- OAuth Google et TikTok : valider le token côté serveur auprès du
+  1672→fournisseur, ne jamais faire confiance à des données d'identité envoyées
+  1673→brutes par le client.
+  1674→
+  1675→- 2FA : TOTP (app d'authentification) ou code SMS — à activer au minimum
+  1676→pour les actions sensibles (retrait, changement de coordonnées
+  1677→bancaires) même si non obligatoire à la connexion.
+  1678→
+  1679→- Mots de passe hashés avec bcrypt ou argon2, jamais en clair ni avec un
+  1680→hash simple (MD5/SHA1).
+  1681→
+  1682→## Anti-fraude (spécifique au modèle Boostok)
+  1683→
+  1684→Le risque principal : un même individu créant plusieurs comptes
+  1685→participants pour multiplier les gains sur une même mission (une mission
+  1686→= un participant unique attendu).
+  1687→
+  1688→- **Détection multi-comptes** : croiser device fingerprinting, adresse
+  1689→IP, numéro de téléphone/moyen de paiement utilisé au retrait.
+  1690→
+  1691→- **Détection VPN/proxy** : service tiers de détection IP ou heuristique
+  1692→(IP datacenter connue) — bloquer ou signaler pour vérification manuelle
+  1693→plutôt que rejeter automatiquement (risque de faux positifs sur IP
+  1694→mobile partagées, fréquentes en Afrique).
+  1695→
+  1696→- **Captcha** : à l'inscription et sur les actions sensibles répétées
+  1697→(ex. plusieurs demandes de retrait rapprochées).
+  1698→
+  1699→- **Corrélation avec la réputation** (voir skill
+  1700→`ai-reputation-scoring`) : un compte récemment créé avec un fort volume
+  1701→de missions et des commentaires à faible score doit être signalé pour
+  1702→revue KYC.
+  1703→
+  1704→## Journalisation (logs)
+  1705→
+  1706→- Toute action sensible (connexion, changement de mot de passe,
+  1707→validation de retrait, bannissement, changement de statut de campagne)
+  1708→doit être journalisée avec : utilisateur, action, horodatage, IP/device
+  1709→si pertinent.
+  1710→
+  1711→- Les logs ne doivent jamais contenir de secrets (mots de passe, tokens
+  1712→complets, numéros de carte).
+  1713→
+  1714→## Pièges à éviter
+  1715→
+  1716→- Ne pas bloquer automatiquement et définitivement sur un simple signal
+  1717→anti-fraude (VPN, device dupliqué) — privilégier un statut "à vérifier"
+  1718→traité par l'admin (cohérent avec §11.5 : l'IA/les heuristiques ne
+  1719→décident jamais seules d'une sanction définitive).
+  1720→
+  1721→- Ne pas stocker les tokens de session dans un endroit accessible en JS
+  1722→côté web sans protection (préférer httpOnly + SameSite pour les cookies
+  1723→de refresh token).
+  1724→
+  1725→## Checklist avant de livrer
+  1726→
+  1727→- [ ] Toute route sensible protégée par guard JWT + guard de rôle
+  1728→
+  1729→- [ ] 2FA disponible au minimum sur les actions financières sensibles
+  1730→
+  1731→- [ ] Signal anti-fraude = statut "à vérifier", jamais une sanction
+  1732→automatique définitive
+  1733→
+  1734→- [ ] Logs d'audit sur toutes les actions listées ci-dessus, sans donnée
+  1735→sensible en clair

@@ -1,0 +1,500 @@
+
+CAHIER DES CHARGES
+Application BOOSTOK
+Plateforme de mise en relation Promoteurs / Participants
+Document de spécifications fonctionnelles et techniques
+à destination d'un agent de développement (humain ou IA)
+Version 1.0 — Juillet 2026
+
+Table des matières
+
+1. Présentation du projet
+Boostok est une plateforme qui met en relation des promoteurs souhaitant augmenter la visibilité de leurs vidéos et des participants qui réalisent des missions rémunérées (visionnage, abonnement, like, commentaire).
+L'application comporte trois profils d'utilisateurs :
+Administrateur
+Promoteur
+Participant
+2. Objectifs du projet
+L'application doit permettre :
+aux promoteurs de créer des campagnes de promotion de leurs vidéos ;
+aux participants de gagner de l'argent en réalisant des missions ;
+à l'administrateur de contrôler toute la plateforme, les paiements et les utilisateurs.
+3. Profils utilisateurs et fonctionnalités
+3.1 Administrateur
+Gestion des utilisateurs
+Ajouter un utilisateur
+Modifier un utilisateur
+Suspendre un utilisateur
+Bannir un utilisateur
+Vérifier l'identité (KYC si nécessaire)
+Réinitialiser un mot de passe
+Gestion des campagnes
+Voir toutes les campagnes
+Approuver ou refuser une campagne
+Suspendre une campagne
+Supprimer une campagne
+Gestion financière
+Voir tous les dépôts
+Voir tous les retraits
+Valider les retraits
+Refuser un retrait
+Voir les commissions perçues par la plateforme
+Tableau de bord
+Nombre de participants
+Nombre de promoteurs
+Nombre de campagnes
+Revenus de la plateforme
+Paiements en cours / traités
+Statistiques globales
+3.2 Promoteur
+Le promoteur peut créer une campagne. Une campagne contient :
+Le lien de la vidéo à promouvoir
+Le nombre de participants souhaités
+Le budget est bloqué dès la création de la campagne. Les montants de budget sont prédéfinis dans l'application ; le promoteur choisit parmi les paliers proposés (pas de saisie libre).
+Le promoteur peut également :
+Voir la liste des participants à sa campagne
+Voir les statistiques de ses campagnes
+Recharger son portefeuille (wallet)
+Télécharger une facture
+3.3 Participant
+Le participant peut :
+Voir toutes les missions disponibles
+Accepter une mission
+Ouvrir le lien de la mission
+Réaliser les tâches demandées
+Recevoir la rémunération après validation
+Historique disponible :
+Missions effectuées
+Missions refusées
+Revenus cumulés
+Portefeuille du participant :
+Solde disponible
+Gains
+Demande de retrait
+4. Cycle de vie d'une campagne
+Le cycle de vie d'une campagne suit les étapes suivantes, dans l'ordre :
+1. Création de la campagne par le promoteur
+2. Paiement / blocage du budget
+3. Validation par l'administrateur
+4. Publication de la campagne
+5. Les participants acceptent la mission
+6. Les participants réalisent la mission
+7. Validation des tâches réalisées
+8. Paiement automatique des participants
+9. Clôture de la campagne
+5. Les missions
+Une mission peut demander une ou plusieurs des tâches suivantes, chacune étant obligatoire pour valider la mission :
+Regarder une vidéo
+Liker
+Commenter
+S'abonner
+Partager
+6. Validation des missions
+La validation repose sur un système semi-automatisé :
+L'administrateur (ou le promoteur) fournit une capture d'écran des commentaires et de la vidéo en tant que preuve.
+Un module d'IA (reconnaissance d'image / OCR) analyse la capture pour extraire les noms de comptes ayant laissé un commentaire.
+Le système compare automatiquement ces comptes à la liste des participants inscrits sur la mission.
+Le contenu des commentaires est également utilisé pour alimenter le système de réputation (qualité, pertinence).
+L'administrateur consulte les résultats de cette analyse et valide manuellement la rémunération des comptes confirmés.
+Ce mécanisme nécessite un module de vision par ordinateur (OCR + reconnaissance de texte sur capture d'écran) — voir section 17, compétences requises.
+7. Portefeuille (Wallet)
+Chaque utilisateur possède un portefeuille contenant :
+Solde disponible
+Solde en attente
+Solde bloqué
+Revenus
+Historique des transactions
+Flux financier côté promoteur : dépôt d'argent → wallet → création de campagne → montant bloqué → paiement des participants → commission Boostok.
+8. Paiements
+Dépôt
+Mobile Money
+Carte bancaire
+Retrait
+Mobile Money
+Statuts des transactions
+En attente
+Validé
+Refusé
+9. Notifications
+Canaux : Push notification et Email.
+Événements déclencheurs :
+Nouvelle mission disponible
+Mission validée
+Retrait accepté
+Campagne terminée
+10. Messagerie interne
+Promoteur ↔ Administrateur
+Participant ↔ Administrateur
+11. Système de réputation intelligent basé sur l'IA
+Le système de réputation des participants ne repose pas uniquement sur le nombre de missions réalisées, mais également sur la qualité et la pertinence des commentaires publiés.
+11.1 Principe de fonctionnement
+Lorsqu'un participant réalise une mission, son commentaire est analysé par une intelligence artificielle. L'IA compare le commentaire avec le contenu et le thème de la vidéo afin de déterminer s'il est réellement pertinent.
+Les critères d'analyse comprennent notamment :
+La pertinence du commentaire par rapport au sujet de la vidéo
+La qualité de la rédaction
+La longueur du commentaire
+L'originalité du commentaire (détection des copier-coller)
+La présence de spam, de liens ou d'émojis uniquement
+Le respect des règles de la communauté (absence d'insultes, de discours haineux ou de contenu inapproprié)
+11.2 Attribution d'un score
+Chaque commentaire reçoit une note de qualité comprise entre 0 et 100. Exemples :
+11.3 Calcul de la réputation globale du participant
+La réputation globale d'un participant est calculée à partir de plusieurs critères :
+Le taux de missions validées
+La qualité moyenne des commentaires
+Le respect des consignes de chaque mission
+Le nombre de commentaires refusés
+Le nombre de signalements pour spam ou comportement abusif
+Exemple de calcul :
+Taux de missions validées : 95 %
+Qualité moyenne des commentaires : 88 %
+Taux de commentaires pertinents : 90 %
+→ Réputation finale : 91/100
+11.4 Utilisation de la réputation
+La réputation influence directement l'expérience du participant :
+Les participants ayant une excellente réputation accèdent en priorité aux nouvelles missions
+Ils peuvent bénéficier de plafonds de gains plus élevés
+Ils peuvent obtenir un badge de confiance
+À l'inverse :
+Les participants publiant régulièrement des commentaires hors sujet voient leur réputation diminuer
+Les missions peuvent être refusées sans rémunération
+Des avertissements peuvent être envoyés
+En cas de récidive, le compte peut être suspendu ou définitivement banni par l'administrateur
+11.5 Intervention de l'administrateur
+L'administrateur peut consulter le rapport généré par l'IA pour chaque mission, comprenant :
+Le commentaire publié
+Le score de pertinence
+Les raisons de la note attribuée
+La décision proposée par l'IA (validation ou refus)
+L'administrateur conserve toujours le dernier mot et peut confirmer ou modifier la décision de l'IA avant le versement de la rémunération.
+11.6 Réputation du promoteur
+En complément, une réputation est également calculée pour les promoteurs, sur la base de :
+Nombre de campagnes créées
+Paiements réalisés dans les délais
+12. Sécurité
+Connexion
+Email
+Téléphone
+Google OAuth
+TikTok OAuth
+Mécanismes de sécurité
+Double authentification (2FA)
+JWT (JSON Web Token) pour la gestion des sessions
+Chiffrement des données sensibles
+Journalisation (logs)
+Anti-fraude
+Détection de VPN
+Détection de comptes multiples
+Détection d'appareil (device fingerprinting)
+Captcha
+13. APIs et intégrations nécessaires
+14. Base de données
+Tables principales à prévoir :
+Utilisateurs
+Profils
+Portefeuilles (Wallets)
+Transactions
+Campagnes
+Missions
+Participants_Missions
+Commentaires
+Retraits
+Dépôts
+Notifications
+Messages
+Historique
+Logs
+14.1 Relations principales entre les tables
+15. Architecture technique recommandée
+15.1 Vue d'ensemble
+Remarque : le document source ne précisait pas de langage back-end. Node.js/NestJS est proposé pour sa rapidité de mise en œuvre, son typage fort (TypeScript) et sa compatibilité native avec la plupart des SDK listés en section 13. Une alternative équivalente (Python/Django, ou Laravel) reste possible sans remettre en cause le reste du cahier des charges.
+15.2 Principes d'architecture
+API REST versionnée (/api/v1/...), documentée (OpenAPI/Swagger)
+Architecture modulaire par domaine (auth, campagnes, missions, wallet, paiements, notifications, messagerie, réputation, admin)
+Séparation claire entre logique métier et accès aux données (pattern repository/service)
+Files d'attente asynchrones pour les tâches longues (analyse OCR, envoi de notifications, paiements)
+Environnements distincts : développement, staging, production
+16. Plan de développement par phases
+Phase 1 — Fondations (MVP)
+Authentification (email/téléphone + Google/TikTok OAuth), gestion des 3 profils
+CRUD campagnes et missions (sans automatisation IA)
+Wallet basique (solde, historique)
+Dépôt/retrait via un seul prestataire de paiement (PayDunya)
+Back-office admin minimal (validation manuelle des campagnes et retraits)
+Phase 2 — Cœur métier
+Cycle complet de campagne (création → paiement → validation → publication → clôture)
+Système de missions multi-tâches (like, commentaire, abonnement, partage)
+Notifications push et email
+Messagerie interne promoteur/participant ↔ admin
+Système de réputation (calculs de base)
+Phase 3 — Automatisation et sécurité avancée
+Module IA de vérification des commentaires (OCR + matching de comptes)
+Anti-fraude : détection VPN, multi-comptes, device fingerprinting, captcha
+Double authentification (2FA)
+Tableau de bord analytique complet pour l'admin
+Phase 4 — Industrialisation
+Tests de charge et optimisation des performances
+Mise en place du monitoring et des alertes (logs centralisés)
+Documentation technique complète et passation
+17. Compétences ("skills") requises pour l'agent IA codeur
+Cette section liste les compétences techniques que l'agent de développement (humain ou IA) doit maîtriser pour livrer ce projet. Si l'agent est un assistant IA type Claude Code, ces éléments peuvent être fournis comme fichiers SKILL.md dédiés dans le dépôt du projet, un par domaine, pour guider ses choix d'implémentation.
+17.1 Développement mobile & web — Flutter
+Dart et Flutter : architecture par features, gestion d'état (Riverpod ou Bloc)
+Compilation multi-cible (Android, iOS, Web) depuis une base de code unique
+Intégration de SDK tiers (OAuth, paiement, notifications push, analytics)
+UI adaptative (mobile-first, responsive pour le web)
+17.2 Back-end & API
+Node.js / NestJS (ou équivalent) : structuration modulaire, injection de dépendances
+Conception d'API REST versionnées et documentées (Swagger/OpenAPI)
+Authentification JWT, gestion des refresh tokens, OAuth2 (Google, TikTok)
+Gestion de files d'attente asynchrones (ex : BullMQ + Redis) pour les traitements différés
+17.3 Base de données
+Modélisation relationnelle PostgreSQL (normalisation, contraintes, index)
+Écriture et gestion des migrations (ex : Prisma, TypeORM ou Sequelize)
+Requêtes transactionnelles pour les opérations financières (dépôt, blocage de budget, paiement)
+17.4 Paiements et finance
+Intégration API PayDunya (dépôt et retrait Mobile Money / carte)
+Gestion des états de transaction et de la réconciliation comptable
+Calcul et prélèvement automatique de la commission de plateforme
+Gestion de portefeuilles multi-soldes (disponible, en attente, bloqué)
+17.5 Intelligence artificielle / vision par ordinateur
+OCR et extraction de texte depuis des captures d'écran (noms de comptes, commentaires)
+Correspondance (matching) entre comptes détectés et participants inscrits
+Utilisation d'API vision existantes (Google Cloud Vision, AWS Textract) ou modèle vision-langage (ex. Claude, GPT-4V) selon le budget et les contraintes de confidentialité
+17.5 bis — IA de scoring de réputation (NLP)
+Analyse sémantique de la pertinence d'un commentaire par rapport au thème de la vidéo (similarité de texte / embeddings)
+Évaluation automatique de la qualité rédactionnelle (grammaire, longueur, cohérence)
+Détection de duplication / copier-coller entre commentaires (comparaison de similarité textuelle)
+Détection de spam, de liens non sollicités ou de contenus composés uniquement d'émojis
+Modération automatique : détection d'insultes, de discours haineux ou de contenu inapproprié
+Génération d'un score de 0 à 100 par commentaire, avec justification exploitable par l'administrateur
+Agrégation des scores individuels en une réputation globale par participant, recalculée à chaque mission
+Choix d'implémentation possible : modèle de langage (LLM) via API avec prompt structuré et sortie JSON, ou pipeline NLP dédié (embeddings + classifieur) selon coût et volume de commentaires à traiter
+17.6 Notifications & communication
+Intégration OneSignal (push), SendGrid/Mailgun/SES (email), Twilio/Infobip/Africa's Talking (SMS)
+Système de messagerie interne temps réel (WebSocket ou polling)
+17.7 Sécurité & anti-fraude
+Mise en œuvre JWT + refresh tokens, 2FA (TOTP ou SMS)
+Chiffrement au repos et en transit (HTTPS, hashing des mots de passe avec bcrypt/argon2)
+Détection de VPN/proxy, empreinte d'appareil (device fingerprinting), captcha (ex. reCAPTCHA/hCaptcha)
+Journalisation structurée et traçabilité des actions sensibles (audit log)
+17.8 DevOps & qualité
+Mise en place CI/CD (build, tests, déploiement automatisé)
+Tests unitaires et d'intégration sur les modules critiques (wallet, paiements, missions)
+Conteneurisation (Docker) et gestion des environnements (dev/staging/prod)
+Monitoring et alerting (logs centralisés, suivi des erreurs)
+18. Livrables attendus
+☐  Application Flutter (Android, iOS, Web) compilée et déployable
+☐  API back-end documentée (Swagger/OpenAPI)
+☐  Schéma de base de données PostgreSQL + scripts de migration
+☐  Back-office administrateur fonctionnel
+☐  Module d'intégration des paiements (PayDunya)
+☐  Module de vérification IA des commentaires (OCR + matching)
+☐  Documentation technique (architecture, déploiement, variables d'environnement)
+☐  Jeu de tests (unitaires + intégration) sur les modules financiers et missions
+19. Contraintes non-fonctionnelles
+Disponibilité : service accessible en continu, tolérance de panne sur les modules de paiement
+Performance : temps de réponse API < 500 ms sur les opérations courantes
+Scalabilité : architecture capable de monter en charge (files d'attente, cache)
+Conformité : respect des réglementations locales sur les paiements mobiles et la protection des données
+Confidentialité : les captures d'écran et données KYC doivent être stockées de façon sécurisée et accès restreint
+
+Annexe — Notes de rédaction
+Ce document a été structuré à partir des spécifications fournies par le client (contenu métier des sections 1 à 14). Les sections 15 à 19 (architecture détaillée, plan de phases, compétences de l'agent IA, livrables et contraintes non-fonctionnelles) ont été ajoutées pour cadrer le travail d'un agent de développement, humain ou IA. Les points marqués « à valider » ou « proposition » doivent être confirmés avec le client avant le démarrage du développement.
+
+skills ---
+name: ai-reputation-scoring
+description: "Utiliser ce skill pour le module d'analyse IA de la qualité des commentaires et le calcul de réputation des participants de Boostok. Déclencheurs : mention de score de commentaire, réputation, qualité de commentaire, spam, ou pertinence."
+---
+
+# IA de scoring de réputation (NLP) — Boostok
+
+## Contexte projet
+Voir cahier des charges §11 pour la spécification complète. Chaque commentaire publié par un participant reçoit un score de 0 à 100 basé sur sa pertinence et sa qualité ; ces scores alimentent une réputation globale par participant.
+
+## Critères de scoring à implémenter (§11.1)
+- Pertinence du commentaire par rapport au thème/contenu de la vidéo
+- Qualité rédactionnelle (grammaire, cohérence)
+- Longueur du commentaire
+- Originalité (détection de copier-coller / commentaires dupliqués entre participants)
+- Détection de spam, de liens non sollicités, ou de contenu composé uniquement d'émojis
+- Modération : absence d'insultes, de discours haineux ou de contenu inapproprié
+
+## Exemples de référence (§11.2 — à utiliser pour calibrer/tester le modèle)
+| Commentaire | Score attendu |
+|---|---|
+| "Cette vidéo explique très bien les étapes pour créer une campagne publicitaire. Merci pour ces conseils." | ~98/100 |
+| "J'ai essayé cette méthode et elle fonctionne parfaitement. Merci pour le partage !" | ~92/100 |
+| "Cool 👍" | ~35/100 |
+| "First 🔥🔥" | ~15/100 |
+| "Suivez-moi svp" | ~0/100 |
+
+## Implémentation recommandée
+- Approche pragmatique : appel à un LLM avec un prompt structuré demandant une sortie JSON stricte `{ score: number, raisons: string[], decision: "valider" | "refuser" | "a_verifier" }`, en fournissant le thème/résumé de la vidéo en contexte.
+- Alternative à plus fort volume : pipeline NLP dédié (embeddings de similarité texte-vidéo + classifieur spam/toxicité) pour réduire le coût par commentaire si le volume devient important.
+- Détection de duplication : comparer chaque nouveau commentaire aux commentaires précédents sur la même mission/campagne (similarité textuelle, pas seulement égalité stricte).
+- Toujours stocker la justification du score (`raisons`), pas seulement le chiffre — l'admin doit pouvoir comprendre la décision (§11.5).
+
+## Calcul de la réputation globale (§11.3)
+Combiner, par participant :
+- Taux de missions validées
+- Qualité moyenne des commentaires (moyenne des scores)
+- Respect des consignes de chaque mission
+- Nombre de commentaires refusés
+- Nombre de signalements pour spam/abus
+
+Recalculer la réputation à chaque nouvelle mission traitée, pas seulement en tâche périodique — elle doit refléter l'activité récente.
+
+## Effets de la réputation à câbler ailleurs dans le produit (§11.4)
+- Accès prioritaire aux nouvelles missions pour les hauts scores
+- Plafonds de gains plus élevés
+- Badge de confiance affiché côté Flutter
+- Avertissement puis suspension/bannissement en cas de commentaires hors-sujet répétés (décision finale toujours admin, §11.5)
+
+## Pièges à éviter
+- Ne jamais laisser l'IA déclencher seule une sanction définitive (suspension, bannissement) — toujours une confirmation admin.
+- Ne pas resservir un score de commentaire isolé comme réputation globale — ce sont deux niveaux distincts (score par commentaire vs. réputation agrégée dans le temps).
+- Attention aux faux positifs sur les langues/expressions locales (expressions courtes mais légitimes) — prévoir un seuil "à vérifier manuellement" plutôt qu'un simple binaire validé/refusé pour les scores intermédiaires.
+
+## Checklist avant de livrer ce module
+- [ ] Sortie du modèle toujours structurée (score + raisons + décision proposée)
+- [ ] Détection de copier-coller entre participants sur une même mission
+- [ ] Réputation recalculée à chaque mission traitée
+- [ ] Aucune sanction définitive automatique sans validation admin
+
+---
+name: ai-vision-ocr
+description: "Utiliser ce skill pour le module de vérification IA des missions par capture d'écran de Boostok : extraction des noms de comptes ayant commenté/liké, et correspondance avec les participants inscrits. Déclencheurs : mention d'OCR, de capture d'écran, de preuve de mission, ou de matching de comptes."
+---
+
+# IA de validation des missions par capture d'écran (OCR) — Boostok
+
+## Contexte projet
+Voir cahier des charges §6. Ce module est distinct du scoring de réputation (skill `ai-reputation-scoring`) : ici, l'objectif est uniquement d'identifier QUI a réalisé la tâche (commentaire, like, abonnement) à partir d'une image, pas d'évaluer la qualité du commentaire.
+
+## Flux attendu
+1. L'admin (ou le promoteur) uploade une capture d'écran des commentaires/de la vidéo comme preuve.
+2. Le module OCR extrait le texte visible : noms de comptes, contenu des commentaires.
+3. Le système compare les noms de comptes extraits à la liste des participants inscrits sur cette mission (`Participants_Missions`).
+4. Les commentaires extraits sont transmis au module de scoring de réputation (skill `ai-reputation-scoring`) pour évaluation qualité.
+5. L'admin consulte un rapport consolidé (comptes reconnus / non reconnus, score qualité) et valide manuellement la rémunération.
+
+## Choix techniques
+- API vision recommandées : Google Cloud Vision (OCR) ou AWS Textract, pour un coût prévisible et une précision élevée sur du texte d'interface (UI de réseaux sociaux).
+- Alternative : modèle vision-langage multimodal (ex. Claude, GPT-4V) via prompt structuré demandant une sortie JSON — plus flexible pour gérer les mises en page variées, mais coût par appel généralement plus élevé.
+- Le matching nom-de-compte ↔ participant doit tolérer les variations mineures (casse, espaces, caractères spéciaux, troncature d'affichage) — utiliser une distance de similarité (ex. Levenshtein) avec un seuil, pas une égalité stricte.
+
+## Ce que le module doit renvoyer à l'admin
+- Liste des comptes détectés dans l'image, avec le texte brut extrait
+- Statut de correspondance par participant inscrit : trouvé / non trouvé / correspondance partielle (à confirmer manuellement)
+- Le rapport doit toujours permettre une confirmation ou correction manuelle — l'IA ne valide jamais seule un paiement (§6, §11.5).
+
+## Pièges à éviter
+- Ne pas rémunérer automatiquement sur la seule base du résultat OCR — l'administrateur garde toujours le dernier mot.
+- Ne pas traiter la capture d'écran de façon synchrone dans la requête HTTP d'upload — utiliser une file d'attente asynchrone (le traitement OCR peut prendre plusieurs secondes).
+- Prévoir un format d'erreur clair quand l'image est illisible ou de mauvaise qualité, plutôt que de renvoyer un résultat vide sans explication.
+
+## Checklist avant de livrer ce module
+- [ ] Traitement OCR en tâche asynchrone (file d'attente), pas bloquant pour l'utilisateur
+- [ ] Matching tolérant aux variations mineures de nom de compte
+- [ ] Rapport exploitable par l'admin avec possibilité de correction manuelle
+- [ ] Aucun paiement déclenché automatiquement sans validation admin explicite
+
+---
+name: backend-api
+description: "Utiliser ce skill pour toute tâche sur l'API back-end de Boostok : endpoints, authentification, logique métier des campagnes/missions/wallet, ou intégration des SDK serveur (paiement, notifications). Déclencheurs : mention d'un endpoint, d'un controller, d'un service, du dossier src/, ou d'une route API."
+---
+
+# Back-end & API — Boostok
+
+## Contexte projet
+Stack proposée : Node.js + NestJS (TypeScript), API REST versionnée (`/api/v1/...`), documentée en OpenAPI/Swagger. Voir cahier des charges §15 — si le projet utilise finalement Python/Django ou Laravel, les principes ci-dessous restent valables, seule la syntaxe change.
+
+## Architecture attendue
+- Un module NestJS par domaine métier : `auth`, `users`, `campagnes`, `missions`, `wallet`, `paiements`, `notifications`, `messagerie`, `reputation`, `admin`.
+- Chaque module : `controller` (HTTP) → `service` (logique métier) → `repository`/`entity` (accès données). Ne jamais mettre de logique métier dans un controller.
+- DTO + validation (class-validator) sur chaque endpoint entrant — aucune donnée non validée ne doit atteindre la couche service.
+- Toutes les routes protégées par un guard JWT + un guard de rôle (admin/promoteur/participant), voir skill `security-antifraude`.
+
+## Règles métier critiques à respecter
+- **Budget de campagne** (§3.2, §4) : le budget est bloqué (débité du solde disponible vers le solde bloqué) au moment de la création, PAS à la validation admin. Toute création de campagne doit être transactionnelle : si le blocage du budget échoue, la campagne n'est pas créée.
+- **Cycle de campagne** (§4) : implémenter comme une machine à états explicite (ex. enum `CampagneStatus`: `brouillon → en_attente_validation → publiée → terminée → refusée/suspendue`). Ne jamais autoriser de transition qui saute une étape depuis l'API — valider les transitions autorisées côté service.
+- **Missions obligatoires** (§5) : une mission n'est marquée "réalisée" que si toutes ses sous-tâches sont cochées. Stocker l'état de chaque sous-tâche, pas seulement un booléen global.
+- **Paiement automatique** (§4, §8) : le versement au participant doit être déclenché automatiquement après validation (par l'admin ou par le pipeline IA + confirmation admin, voir skills `ai-vision-ocr` et `ai-reputation-scoring`), jamais par une action manuelle séparée oubliable.
+- **Commission plateforme** (§7) : calculée et prélevée automatiquement à chaque paiement de mission — ne pas la calculer a posteriori en reporting.
+
+## Intégrations API externes (§13)
+- Paiement : PayDunya (dépôt/retrait Mobile Money, carte) — isoler ce fournisseur derrière une interface `PaymentProvider` interne, pour pouvoir en ajouter d'autres sans toucher au reste du code.
+- Auth : Google OAuth, TikTok OAuth.
+- Notifications : OneSignal (push), SendGrid/Mailgun/SES (email), Twilio/Infobip/Africa's Talking (SMS).
+- Toujours traiter les webhooks entrants (confirmation de paiement, etc.) de façon idempotente — un même webhook peut arriver plusieurs fois.
+
+## Pièges à éviter
+- Ne jamais faire confiance à un montant envoyé par le client Flutter pour un paiement — toujours recalculer côté serveur à partir des paliers de budget définis en base.
+- Ne pas traiter les opérations financières (blocage budget, paiement, retrait) hors transaction SQL.
+- Ne pas appeler directement les SDK tiers depuis les controllers — passer par des services dédiés, mockables en test.
+
+## Checklist avant de livrer un endpoint
+- [ ] DTO validé, erreurs renvoyées de façon cohérente (format d'erreur unique pour toute l'API)
+- [ ] Documenté dans Swagger avec exemples
+- [ ] Opérations financières encapsulées dans une transaction
+- [ ] Testé avec un utilisateur de chaque rôle (accès refusé pour les rôles non autorisés)
+
+--
+name: database-postgresql
+description: "Utiliser ce skill pour toute tâche de modélisation, migration ou requête sur la base PostgreSQL de Boostok : création de tables, relations, index, ou requêtes touchant aux opérations financières. Déclencheurs : mention de migration, schéma, table, ou requête SQL."
+---
+
+# Base de données PostgreSQL — Boostok
+
+## Contexte projet
+Voir cahier des charges §14 pour la liste des tables et §14.1 pour les relations. Tables principales : Utilisateurs, Profils, Portefeuilles, Transactions, Campagnes, Missions, Participants_Missions, Commentaires, Retraits, Dépôts, Notifications, Messages, Historique, Logs.
+
+## Principes de modélisation
+- Une table `Utilisateurs` commune, avec une table `Profils` en 1—∞ pour gérer les données spécifiques par rôle (admin/promoteur/participant) plutôt que des colonnes nullable partout.
+- `Wallet` en relation 1—1 avec `Utilisateurs`, avec au minimum les colonnes : `solde_disponible`, `solde_attente`, `solde_bloque`, `devise`. Ne jamais stocker un solde "gains" calculé séparément qui pourrait diverger — le dériver des transactions si besoin d'historique.
+- `Transactions` comme table pivot : chaque `Depot` et chaque `Retrait` est une transaction (1—1), ce qui donne un historique unique et audité de tout mouvement d'argent.
+- `Participants_Missions` en table d'association ∞—∞ entre `Missions` et `Utilisateurs` (participants), avec son propre statut (acceptée / en cours / réalisée / validée / refusée) — ne pas dupliquer ce statut dans `Missions`.
+- `Commentaires` liée à `Participants_Missions`, avec les colonnes nécessaires au scoring IA : score (0-100), justification, statut de modération (voir skill `ai-reputation-scoring`).
+
+## Migrations
+- Utiliser un outil de migration versionné (Prisma, TypeORM ou Sequelize selon le choix back-end) — jamais de modification manuelle du schéma en production.
+- Chaque migration doit être réversible (up/down) sauf raison explicite documentée.
+
+## Intégrité et contraintes
+- Contraintes `CHECK` sur les soldes (`solde_disponible >= 0`, etc.) — ne pas compter uniquement sur la logique applicative.
+- Clés étrangères avec `ON DELETE RESTRICT` par défaut sur les tables financières (ne jamais supprimer en cascade une transaction ou un utilisateur ayant un historique financier) ; utiliser plutôt un flag `suspendu`/`banni`/`supprime_le`.
+- Index sur les colonnes de filtrage fréquent : `statut` (campagnes, missions, transactions), `utilisateur_id`, `created_at`.
+
+## Pièges à éviter
+- Ne pas stocker les montants en `float` — utiliser `numeric(12,2)` ou équivalent pour éviter les erreurs d'arrondi sur l'argent.
+- Ne pas modéliser le statut de mission comme un simple booléen "terminé" — le cycle a plusieurs étapes distinctes (§4, §6) qui doivent être traçables.
+- Ne pas oublier la table `Logs`/`Historique` pour l'audit anti-fraude (§12) — chaque action sensible (retrait validé, campagne approuvée, compte banni) doit y laisser une trace horodatée avec l'auteur.
+
+## Checklist avant de livrer un schéma
+- [ ] Tous les montants en type numérique exact, jamais float
+- [ ] Contraintes CHECK sur les soldes et statuts (enum contraint en base ou au niveau applicatif)
+- [ ] Migration testée dans les deux sens (up puis down)
+- [ ] Index sur les colonnes utilisées dans les requêtes de tableau de bord admin (§3.1)
+
+---
+name: devops-quality
+description: "Utiliser ce skill pour toute tâche de CI/CD, tests, conteneurisation ou monitoring de Boostok. Déclencheurs : mention de Docker, pipeline, déploiement, tests, ou monitoring."
+---
+
+# DevOps & qualité — Boostok
+
+## Contexte projet
+Voir cahier des charges §16 (phase 4) et §19 (contraintes non-fonctionnelles). Projet multi-composants : app Flutter + API back-end + base PostgreSQL + modules IA asynchrones.
+
+## Environnements
+- Trois environnements distincts : développement, staging, production — jamais de test manuel directement en production, en particulier sur les modules financiers (wallet, paiements).
+- Variables d'environnement pour tous les secrets (clés PayDunya, OneSignal, SendGrid, JWT secret, clés OAuth) — jamais en dur dans le code ni committées.
+
+## CI/CD
+- Pipeline minimal : lint → tests unitaires → build → tests d'intégration → déploiement (manuel ou automatique en staging, manuel validé en production).
+- Bloquer le merge/déploiement si les tests sur les modules financiers échouent (priorité absolue par rapport aux autres modules).
+
+## Tests à prioriser
+- Modules critiques en premier : wallet (blocage/déblocage de solde), cycle de campagne (transitions d'état), paiement de mission (déclenchement + commission).
+- Tests d'intégration sur les webhooks de paiement (idempotence — rejouer deux fois le même webhook ne doit pas payer deux fois).
