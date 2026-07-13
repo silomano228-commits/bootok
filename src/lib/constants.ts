@@ -25,10 +25,10 @@ export const MAX_DAILY_MISSIONS = 10;
 // ==================== Task Labels ====================
 export const TASK_LABELS: Record<TaskType, { label: string; icon: string; needsProof: boolean }> = {
   WATCH: { label: "Regarder la vidéo", icon: "Eye", needsProof: false },
-  LIKE: { label: "Liker la vidéo", icon: "ThumbsUp", needsProof: true },
+  LIKE: { label: "Liker la vidéo", icon: "ThumbsUp", needsProof: false },
   COMMENT: { label: "Commenter la vidéo", icon: "MessageSquare", needsProof: false },
-  SUBSCRIBE: { label: "S'abonner à la chaîne", icon: "UserPlus", needsProof: true },
-  SHARE: { label: "Partager la vidéo", icon: "Share2", needsProof: true },
+  SUBSCRIBE: { label: "S'abonner à la chaîne", icon: "UserPlus", needsProof: false },
+  SHARE: { label: "Partager la vidéo", icon: "Share2", needsProof: false },
 };
 
 export const ALL_TASKS: TaskType[] = ["WATCH", "LIKE", "COMMENT", "SUBSCRIBE", "SHARE"];

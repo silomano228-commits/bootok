@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -15,8 +15,8 @@ import { formatCurrency } from '@/lib/format';
 import { useAuthStore } from '@/lib/store';
 import {
   ArrowLeft, ExternalLink, Loader2, CheckCircle2, Eye, ThumbsUp,
-  MessageSquare, UserPlus, Share2, Send, Upload, X, Star, Play,
-  ImageIcon, Clock,
+  MessageSquare, UserPlus, Share2, Send, Star, Play, Copy, RefreshCw,
+  Clock, Sparkles, Check,
 } from 'lucide-react';
 import type { ParticipantMission, TaskType } from '@/lib/types';
 import { toast } from 'sonner';
@@ -27,12 +27,6 @@ const TASK_ICONS: Record<TaskType, React.ReactNode> = {
   COMMENT: <MessageSquare className="w-4 h-4" />,
   SUBSCRIBE: <UserPlus className="w-4 h-4" />,
   SHARE: <Share2 className="w-4 h-4" />,
-};
-
-const TASK_PROOF_LABELS: Record<string, string> = {
-  LIKE: "Uploadez une capture d'écran montrant le like",
-  SUBSCRIBE: "Uploadez une capture d'écran montrant que vous êtes abonné",
-  SHARE: "Uploadez une capture d'écran du partage",
 };
 
 interface MissionDetailProps {
@@ -48,17 +42,20 @@ export default function MissionDetail({ missionId, onBack, onTrackVideo }: Missi
   const [tasksCompleted, setTasksCompleted] = useState<Record<TaskType, boolean>>({});
   const [commentText, setCommentText] = useState('');
   const [commentProofUrl, setCommentProofUrl] = useState('');
-  const [screenshotUrls, setScreenshotUrls] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
-  const [uploading, setUploading] = useState<string | null>(null);
+
+  // LLM comment suggestions
+  const [suggestedComments, setSuggestedComments] = useState<string[]>([]);
+  const [generatingComments, setGeneratingComments] = useState(false);
+
+  // Share link copied state
+  const [linkCopied, setLinkCopied] = useState(false);
 
   // Rating state
   const [ratingScore, setRatingScore] = useState(0);
   const [ratingHover, setRatingHover] = useState(0);
   const [ratingComment, setRatingComment] = useState('');
   const [submittingRating, setSubmittingRating] = useState(false);
-
-  const fileInputRefs = useRef<Record<string, HTMLInputElement | null>>({});
 
   const fetchMission = useCallback(async () => {
     try {
@@ -72,10 +69,6 @@ export default function MissionDetail({ missionId, onBack, onTrackVideo }: Missi
         }
         if (data.commentText) setCommentText(data.commentText);
         if (data.commentProofUrl) setCommentProofUrl(data.commentProofUrl);
-        if (data.screenshotUrls) {
-          const parsed = typeof data.screenshotUrls === 'string' ? JSON.parse(data.screenshotUrls) : data.screenshotUrls;
-          setScreenshotUrls(parsed || {});
-        }
         // Check if already rated
         if (data.ratings && data.ratings.length > 0) {
           setRatingScore(data.ratings[0].score);
@@ -95,15 +88,15 @@ export default function MissionDetail({ missionId, onBack, onTrackVideo }: Missi
     ? missionTasks.every((t) => tasksCompleted[t])
     : false;
   const needsComment = missionTasks.includes('COMMENT');
-  const tasksNeedingProof = missionTasks.filter((t) => TASK_LABELS[t]?.needsProof);
-  const allProofsProvided = tasksNeedingProof.every((t) => screenshotUrls[t]);
   const canSubmit = allTasksDone
-    && (!needsComment || commentText.trim().length > 0)
-    && allProofsProvided;
+    && (!needsComment || commentText.trim().length > 0);
   const isReadOnly = pm && (pm.status === 'COMPLETED' || pm.status === 'VALIDATED' || pm.status === 'REFUSED');
   const hasWatchTask = missionTasks.includes('WATCH');
+  const hasShareTask = missionTasks.includes('SHARE');
   const videoUrl = pm?.mission?.campaign?.videoUrl || '';
   const isVideoTracked = tasksCompleted['WATCH'] === true;
+  const videoTitle = pm?.mission?.campaign?.videoTitle || '';
+  const videoDescription = pm?.mission?.campaign?.description || '';
 
   const toggleTask = async (task: TaskType) => {
     if (isReadOnly || !user) return;
@@ -125,44 +118,77 @@ export default function MissionDetail({ missionId, onBack, onTrackVideo }: Missi
     } catch { /* silent */ }
   };
 
-  const handleUploadProof = async (task: TaskType, file: File) => {
-    if (!file || !file.type.startsWith('image/')) {
-      toast.error('Veuillez sélectionner une image');
-      return;
-    }
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error('Fichier trop volumineux (max 5 Mo)');
-      return;
-    }
-
-    setUploading(task);
+  const handleCopyLink = async () => {
+    if (!videoUrl) return;
     try {
-      const formData = new FormData();
-      formData.append('file', file);
-      const res = await fetch('/api/upload-proof', {
+      await navigator.clipboard.writeText(videoUrl);
+      setLinkCopied(true);
+      toast.success('Lien copié ! Partagez-le maintenant.');
+      setTimeout(() => setLinkCopied(false), 2000);
+    } catch {
+      // Fallback
+      const textarea = document.createElement('textarea');
+      textarea.value = videoUrl;
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+      setLinkCopied(true);
+      toast.success('Lien copié ! Partagez-le maintenant.');
+      setTimeout(() => setLinkCopied(false), 2000);
+    }
+  };
+
+  const handleShareNative = async () => {
+    if (!videoUrl) return;
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: videoTitle || 'Regarde cette vidéo !',
+          text: 'Regarde cette vidéo sur TikTok !',
+          url: videoUrl,
+        });
+      } else {
+        await handleCopyLink();
+      }
+    } catch {
+      await handleCopyLink();
+    }
+  };
+
+  const handleGenerateComments = async () => {
+    if (!videoTitle && !videoDescription) {
+      toast.error('Pas assez d\'informations sur la vidéo pour générer des suggestions.');
+      return;
+    }
+    setGeneratingComments(true);
+    try {
+      const res = await fetch('/api/generate-comments', {
         method: 'POST',
-        body: formData,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          videoTitle,
+          videoDescription,
+        }),
       });
       if (res.ok) {
         const data = await res.json();
-        setScreenshotUrls((prev) => ({ ...prev, [task]: data.url }));
-        toast.success('Preuve téléchargée');
+        setSuggestedComments(data.comments || []);
+        if (data.comments?.length > 0) {
+          toast.success(`${data.comments.length} suggestions générées !`);
+        }
       } else {
-        const err = await res.json().catch(() => ({}));
-        toast.error(err.error || 'Erreur lors du téléchargement');
+        toast.error('Erreur lors de la génération des suggestions.');
       }
     } catch {
       toast.error('Erreur réseau');
     }
-    finally { setUploading(null); }
+    finally { setGeneratingComments(false); }
   };
 
-  const removeScreenshot = (task: TaskType) => {
-    setScreenshotUrls((prev) => {
-      const copy = { ...prev };
-      delete copy[task];
-      return copy;
-    });
+  const handleSelectComment = (comment: string) => {
+    setCommentText(comment);
+    toast.success('Commentaire sélectionné !');
   };
 
   const handleSubmit = async () => {
@@ -175,7 +201,6 @@ export default function MissionDetail({ missionId, onBack, onTrackVideo }: Missi
       };
       if (commentText.trim()) body.commentText = commentText.trim();
       if (commentProofUrl.trim()) body.commentProofUrl = commentProofUrl.trim();
-      body.screenshotUrls = JSON.stringify(screenshotUrls);
 
       const res = await fetch(`/api/participant-missions/${missionId}`, {
         method: 'PATCH',
@@ -333,21 +358,25 @@ export default function MissionDetail({ missionId, onBack, onTrackVideo }: Missi
           {missionTasks.map((task: TaskType) => {
             const done = tasksCompleted[task];
             const taskInfo = TASK_LABELS[task];
-            const needsProof = taskInfo?.needsProof;
             const isWatch = task === 'WATCH';
+            const isShare = task === 'SHARE';
+            const isComment = task === 'COMMENT';
+
+            // Skip WATCH (handled above), SHARE (handled below), COMMENT (handled below)
+            if (isWatch || isShare || isComment) return null;
 
             return (
               <div key={task} className="space-y-2">
                 <div
                   className={`flex items-center gap-3 p-3 rounded-lg border transition-colors ${
                     done ? 'bg-emerald-50 border-emerald-200' : 'hover:bg-muted/50'
-                  } ${isReadOnly || isWatch ? '' : 'cursor-pointer'}`}
-                  onClick={() => !isReadOnly && !isWatch && toggleTask(task)}
+                  } ${isReadOnly ? '' : 'cursor-pointer'}`}
+                  onClick={() => !isReadOnly && toggleTask(task)}
                 >
                   <Checkbox
                     checked={done}
-                    onCheckedChange={() => !isReadOnly && !isWatch && toggleTask(task)}
-                    disabled={isReadOnly || isWatch}
+                    onCheckedChange={() => !isReadOnly && toggleTask(task)}
+                    disabled={isReadOnly}
                   />
                   <div className="flex items-center gap-2 flex-1">
                     <span className={done ? 'text-emerald-600' : 'text-muted-foreground'}>
@@ -359,97 +388,144 @@ export default function MissionDetail({ missionId, onBack, onTrackVideo }: Missi
                   </div>
                   {done && <CheckCircle2 className="w-4 h-4 text-emerald-600" />}
                 </div>
-
-                {/* File upload for tasks needing proof */}
-                {needsProof && !isReadOnly && (
-                  <div className="ml-9 space-y-2">
-                    <p className="text-xs text-muted-foreground">{TASK_PROOF_LABELS[task]}</p>
-
-                    {screenshotUrls[task] ? (
-                      <div className="relative inline-block">
-                        <div className="w-24 h-24 rounded-lg border overflow-hidden bg-muted">
-                          <img
-                            src={screenshotUrls[task]}
-                            alt={`Preuve ${taskInfo.label}`}
-                            className="w-full h-full object-cover"
-                          />
-                        </div>
-                        {!isReadOnly && (
-                          <button
-                            onClick={(e) => { e.stopPropagation(); removeScreenshot(task); }}
-                            className="absolute -top-2 -right-2 w-5 h-5 bg-rose-500 text-white rounded-full flex items-center justify-center hover:bg-rose-600 cursor-pointer"
-                          >
-                            <X className="w-3 h-3" />
-                          </button>
-                        )}
-                        <p className="text-[10px] text-emerald-600 mt-1">✓ Preuve ajoutée</p>
-                      </div>
-                    ) : (
-                      <div>
-                        <input
-                          ref={(el) => { fileInputRefs.current[task] = el; }}
-                          type="file"
-                          accept="image/*"
-                          className="hidden"
-                          onChange={(e) => {
-                            const file = e.target.files?.[0];
-                            if (file) handleUploadProof(task, file);
-                            e.target.value = '';
-                          }}
-                        />
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          disabled={uploading === task}
-                          onClick={(e) => { e.stopPropagation(); fileInputRefs.current[task]?.click(); }}
-                        >
-                          {uploading === task ? (
-                            <Loader2 className="w-4 h-4 mr-1 animate-spin" />
-                          ) : (
-                            <Upload className="w-4 h-4 mr-1" />
-                          )}
-                          {uploading === task ? 'Téléchargement...' : 'Joindre une capture'}
-                        </Button>
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                {/* Show proof thumbnail in read-only mode */}
-                {needsProof && isReadOnly && screenshotUrls[task] && (
-                  <div className="ml-9">
-                    <div className="w-24 h-24 rounded-lg border overflow-hidden bg-muted">
-                      <img
-                        src={screenshotUrls[task]}
-                        alt={`Preuve ${taskInfo.label}`}
-                        className="w-full h-full object-cover"
-                      />
-                    </div>
-                    <p className="text-[10px] text-emerald-600 mt-1">✓ Preuve fournie</p>
-                  </div>
-                )}
               </div>
             );
           })}
         </CardContent>
       </Card>
 
-      {/* Comment section */}
+      {/* SHARE task — share the video link */}
+      {hasShareTask && (
+        <Card className={`border-2 ${tasksCompleted['SHARE'] ? 'border-emerald-300 bg-emerald-50/30' : 'border-primary/30 bg-primary/5'}`}>
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base flex items-center gap-2">
+              <Share2 className="w-5 h-5 text-primary" />
+              Partager la vidéo
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {!tasksCompleted['SHARE'] && !isReadOnly && (
+              <>
+                <p className="text-sm text-muted-foreground">
+                  Partagez le lien de la vidéo pour valider cette tâche.
+                </p>
+                <div className="flex items-center gap-2 p-3 bg-muted rounded-lg">
+                  <ExternalLink className="w-4 h-4 text-muted-foreground shrink-0" />
+                  <span className="text-sm text-primary truncate flex-1">
+                    {videoUrl || 'Lien de la vidéo'}
+                  </span>
+                </div>
+                <div className="flex gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="flex-1"
+                    onClick={handleCopyLink}
+                  >
+                    {linkCopied ? <Check className="w-4 h-4 mr-1" /> : <Copy className="w-4 h-4 mr-1" />}
+                    {linkCopied ? 'Copié !' : 'Copier le lien'}
+                  </Button>
+                  <Button
+                    size="sm"
+                    className="flex-1"
+                    onClick={handleShareNative}
+                  >
+                    <Share2 className="w-4 h-4 mr-1" />
+                    Partager
+                  </Button>
+                </div>
+                <Button
+                  variant="default"
+                  className="w-full"
+                  onClick={() => toggleTask('SHARE')}
+                >
+                  <CheckCircle2 className="w-4 h-4 mr-1" />
+                  J&apos;ai partagé la vidéo
+                </Button>
+              </>
+            )}
+            {tasksCompleted['SHARE'] && (
+              <div className="flex items-center gap-2 text-emerald-700">
+                <CheckCircle2 className="w-5 h-5" />
+                <span className="text-sm font-medium">Vidéo partagée</span>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
+      {/* COMMENT task — LLM-generated suggestions */}
       {needsComment && !isReadOnly && (
-        <Card>
-          <CardContent className="p-4 space-y-3">
-            <Label>Votre commentaire sur la vidéo *</Label>
-            <Textarea
-              value={commentText}
-              onChange={(e) => setCommentText(e.target.value)}
-              placeholder="Écrivez un commentaire pertinent sur la vidéo..."
-              rows={4}
-              disabled={isReadOnly}
-            />
+        <Card className="border-2 border-primary/20 bg-primary/5">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base flex items-center gap-2">
+              <MessageSquare className="w-5 h-5 text-primary" />
+              Commenter la vidéo
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <p className="text-sm text-muted-foreground">
+              Publiez un commentaire pertinent sur la vidéo, puis collez le lien de votre commentaire.
+            </p>
+
+            {/* Generate AI suggestions button */}
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleGenerateComments}
+              disabled={generatingComments}
+              className="w-full sm:w-auto"
+            >
+              {generatingComments ? (
+                <Loader2 className="w-4 h-4 mr-1 animate-spin" />
+              ) : (
+                <Sparkles className="w-4 h-4 mr-1" />
+              )}
+              {generatingComments ? 'Génération en cours...' : 'Générer des suggestions de commentaires'}
+            </Button>
+
+            {/* Suggested comments */}
+            {suggestedComments.length > 0 && (
+              <div className="space-y-2">
+                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                  Suggestions IA
+                </p>
+                <div className="grid gap-2 max-h-48 overflow-y-auto">
+                  {suggestedComments.map((suggestion, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => handleSelectComment(suggestion)}
+                      className={`text-left text-sm p-3 rounded-lg border transition-all cursor-pointer hover:border-primary hover:bg-primary/5 ${
+                        commentText === suggestion ? 'border-primary bg-primary/10' : 'border-border bg-background'
+                      }`}
+                    >
+                      <span className="text-xs text-muted-foreground mr-2">#{idx + 1}</span>
+                      {suggestion}
+                      {commentText === suggestion && (
+                        <Check className="w-3.5 h-3.5 inline-block ml-2 text-primary" />
+                      )}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Manual comment input */}
             <div className="space-y-2">
-              <Label htmlFor="comment-proof-url">Lien du commentaire TikTok</Label>
+              <Label>Votre commentaire *</Label>
+              <Textarea
+                value={commentText}
+                onChange={(e) => setCommentText(e.target.value)}
+                placeholder="Écrivez ou collez votre commentaire ici..."
+                rows={3}
+              />
+            </div>
+
+            {/* Comment proof URL */}
+            <div className="space-y-2">
+              <Label>Lien du commentaire TikTok</Label>
               <Input
-                id="comment-proof-url"
                 value={commentProofUrl}
                 onChange={(e) => setCommentProofUrl(e.target.value)}
                 placeholder="https://www.tiktok.com/@user/video/12345#comment-67890"
@@ -459,9 +535,21 @@ export default function MissionDetail({ missionId, onBack, onTrackVideo }: Missi
                 Collez ici le lien direct vers votre commentaire sur TikTok
               </p>
             </div>
-            <p className="text-xs text-muted-foreground">
-              Le commentaire sera évalué par notre IA pour vérifier sa pertinence.
-            </p>
+
+            {/* Checkbox to mark COMMENT done */}
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => toggleTask('COMMENT')}
+              disabled={!commentText.trim()}
+              className="w-full"
+            >
+              {tasksCompleted['COMMENT'] ? (
+                <><CheckCircle2 className="w-4 h-4 mr-1" /> Commentaire fait</>
+              ) : (
+                <><MessageSquare className="w-4 h-4 mr-1" /> J&apos;ai commenté la vidéo</>
+              )}
+            </Button>
           </CardContent>
         </Card>
       )}
@@ -509,12 +597,7 @@ export default function MissionDetail({ missionId, onBack, onTrackVideo }: Missi
               Complétez toutes les tâches pour soumettre la mission
             </p>
           )}
-          {!allProofsProvided && allTasksDone && (
-            <p className="text-xs text-amber-600 text-center">
-              Certaines tâches nécessitent une capture d'écran comme preuve
-            </p>
-          )}
-          {needsComment && !commentText.trim() && allTasksDone && allProofsProvided && (
+          {needsComment && !commentText.trim() && allTasksDone && (
             <p className="text-xs text-amber-600 text-center">
               Un commentaire est requis
             </p>

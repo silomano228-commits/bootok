@@ -26,4 +26,27 @@ Stage Summary:
 - Profile, Leaderboard, Video Tracker, Mobile Money wallet all functional
 - Daily mission limit (10/day) enforced
 - Screenshot upload for task proofs ready
-- Gamification levels (6 tiers from Débutant to Légende)
+- Gamification levels (6 tiers from Débutant to Légende)---
+Task ID: 1
+Agent: Main Agent
+Task: Retirer les captures d'écran de la page mission + Simplifier les tâches (SHARE = lien, COMMENT = suggestions IA)
+
+Work Log:
+- Explored mission-detail.tsx and related components to understand current structure
+- Updated `src/lib/constants.ts`: set `needsProof: false` for LIKE, SUBSCRIBE, SHARE (was `true`)
+- Rewrote `src/components/boostok/participant/mission-detail.tsx`:
+  - Removed all screenshot upload code (TASK_PROOF_LABELS, screenshotUrls state, uploading state, fileInputRefs, handleUploadProof, removeScreenshot, upload UI)
+  - Removed proof validation from canSubmit logic
+  - Separated SHARE task into its own dedicated card with "Copier le lien" + "Partager" (Web Share API) + "J'ai partagé la vidéo" button
+  - Separated COMMENT task into its own dedicated card with LLM-powered suggestion generation ("Générer des suggestions de commentaires") + manual input + comment proof URL
+  - WATCH, LIKE, SUBSCRIBE tasks remain as simple checkboxes in the checklist
+  - Comment task now has a "J'ai commenté la vidéo" button to mark it done
+- Created `src/app/api/generate-comments/route.ts`: API endpoint using z-ai-web-dev-sdk LLM to generate 5 French comment suggestions based on video title/description
+- Verified with browser testing: no screenshot sections, SHARE shows copy/share buttons, LIKE is simple checkbox
+
+Stage Summary:
+- Removed all screenshot/capture upload sections from mission page
+- SHARE task now shows video link with copy/share native sharing functionality
+- COMMENT task now has AI-generated comment suggestions via LLM endpoint
+- Files modified: constants.ts, mission-detail.tsx
+- Files created: src/app/api/generate-comments/route.ts
