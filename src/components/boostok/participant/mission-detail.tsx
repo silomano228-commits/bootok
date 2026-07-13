@@ -3,7 +3,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
@@ -15,7 +14,7 @@ import { formatCurrency } from '@/lib/format';
 import { useAuthStore } from '@/lib/store';
 import {
   ArrowLeft, ExternalLink, Loader2, CheckCircle2, Eye, ThumbsUp,
-  MessageSquare, UserPlus, Share2, Send, Star, Play, Copy, RefreshCw,
+  MessageSquare, UserPlus, Share2, Send, Star, Play, Link as LinkIcon,
   Clock, Sparkles, Check,
 } from 'lucide-react';
 import type { ParticipantMission, TaskType } from '@/lib/types';
@@ -42,14 +41,12 @@ export default function MissionDetail({ missionId, onBack, onTrackVideo }: Missi
   const [tasksCompleted, setTasksCompleted] = useState<Record<TaskType, boolean>>({});
   const [commentText, setCommentText] = useState('');
   const [commentProofUrl, setCommentProofUrl] = useState('');
+  const [shareLink, setShareLink] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
   // LLM comment suggestions
   const [suggestedComments, setSuggestedComments] = useState<string[]>([]);
   const [generatingComments, setGeneratingComments] = useState(false);
-
-  // Share link copied state
-  const [linkCopied, setLinkCopied] = useState(false);
 
   // Rating state
   const [ratingScore, setRatingScore] = useState(0);
@@ -69,6 +66,13 @@ export default function MissionDetail({ missionId, onBack, onTrackVideo }: Missi
         }
         if (data.commentText) setCommentText(data.commentText);
         if (data.commentProofUrl) setCommentProofUrl(data.commentProofUrl);
+        // Restore share link from screenshotUrls if stored
+        if (data.screenshotUrls) {
+          try {
+            const parsed = typeof data.screenshotUrls === 'string' ? JSON.parse(data.screenshotUrls) : data.screenshotUrls;
+            if (parsed?.shareLink) setShareLink(parsed.shareLink);
+          } catch { /* ignore */ }
+        }
         // Check if already rated
         if (data.ratings && data.ratings.length > 0) {
           setRatingScore(data.ratings[0].score);
@@ -88,11 +92,12 @@ export default function MissionDetail({ missionId, onBack, onTrackVideo }: Missi
     ? missionTasks.every((t) => tasksCompleted[t])
     : false;
   const needsComment = missionTasks.includes('COMMENT');
+  const needsShare = missionTasks.includes('SHARE');
   const canSubmit = allTasksDone
-    && (!needsComment || commentText.trim().length > 0);
+    && (!needsComment || commentText.trim().length > 0)
+    && (!needsShare || shareLink.trim().length > 0);
   const isReadOnly = pm && (pm.status === 'COMPLETED' || pm.status === 'VALIDATED' || pm.status === 'REFUSED');
   const hasWatchTask = missionTasks.includes('WATCH');
-  const hasShareTask = missionTasks.includes('SHARE');
   const videoUrl = pm?.mission?.campaign?.videoUrl || '';
   const isVideoTracked = tasksCompleted['WATCH'] === true;
   const videoTitle = pm?.mission?.campaign?.videoTitle || '';
@@ -118,44 +123,6 @@ export default function MissionDetail({ missionId, onBack, onTrackVideo }: Missi
     } catch { /* silent */ }
   };
 
-  const handleCopyLink = async () => {
-    if (!videoUrl) return;
-    try {
-      await navigator.clipboard.writeText(videoUrl);
-      setLinkCopied(true);
-      toast.success('Lien copié ! Partagez-le maintenant.');
-      setTimeout(() => setLinkCopied(false), 2000);
-    } catch {
-      // Fallback
-      const textarea = document.createElement('textarea');
-      textarea.value = videoUrl;
-      document.body.appendChild(textarea);
-      textarea.select();
-      document.execCommand('copy');
-      document.body.removeChild(textarea);
-      setLinkCopied(true);
-      toast.success('Lien copié ! Partagez-le maintenant.');
-      setTimeout(() => setLinkCopied(false), 2000);
-    }
-  };
-
-  const handleShareNative = async () => {
-    if (!videoUrl) return;
-    try {
-      if (navigator.share) {
-        await navigator.share({
-          title: videoTitle || 'Regarde cette vidéo !',
-          text: 'Regarde cette vidéo sur TikTok !',
-          url: videoUrl,
-        });
-      } else {
-        await handleCopyLink();
-      }
-    } catch {
-      await handleCopyLink();
-    }
-  };
-
   const handleGenerateComments = async () => {
     if (!videoTitle && !videoDescription) {
       toast.error('Pas assez d\'informations sur la vidéo pour générer des suggestions.');
@@ -166,10 +133,7 @@ export default function MissionDetail({ missionId, onBack, onTrackVideo }: Missi
       const res = await fetch('/api/generate-comments', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          videoTitle,
-          videoDescription,
-        }),
+        body: JSON.stringify({ videoTitle, videoDescription }),
       });
       if (res.ok) {
         const data = await res.json();
@@ -201,6 +165,7 @@ export default function MissionDetail({ missionId, onBack, onTrackVideo }: Missi
       };
       if (commentText.trim()) body.commentText = commentText.trim();
       if (commentProofUrl.trim()) body.commentProofUrl = commentProofUrl.trim();
+      if (shareLink.trim()) body.screenshotUrls = JSON.stringify({ shareLink: shareLink.trim() });
 
       const res = await fetch(`/api/participant-missions/${missionId}`, {
         method: 'PATCH',
@@ -298,7 +263,7 @@ export default function MissionDetail({ missionId, onBack, onTrackVideo }: Missi
         </CardContent>
       </Card>
 
-      {/* Video Tracker Section */}
+      {/* Video Tracker Section (WATCH task) */}
       {hasWatchTask && (
         <Card className={`border-2 ${isVideoTracked ? 'border-emerald-300 bg-emerald-50/30' : 'border-primary/30 bg-primary/5'}`}>
           <CardHeader className="pb-3">
@@ -308,7 +273,6 @@ export default function MissionDetail({ missionId, onBack, onTrackVideo }: Missi
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            {/* Video URL */}
             {videoUrl && (
               <div className="flex items-center gap-2 p-3 bg-muted rounded-lg">
                 <ExternalLink className="w-4 h-4 text-muted-foreground shrink-0" />
@@ -322,8 +286,6 @@ export default function MissionDetail({ missionId, onBack, onTrackVideo }: Missi
                 </a>
               </div>
             )}
-
-            {/* Status / Action */}
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-sm">
                 {isVideoTracked ? (
@@ -349,7 +311,7 @@ export default function MissionDetail({ missionId, onBack, onTrackVideo }: Missi
         </Card>
       )}
 
-      {/* Task checklist */}
+      {/* Task checklist — all tasks except WATCH */}
       <Card>
         <CardHeader className="pb-3">
           <CardTitle className="text-base">Tâches à effectuer</CardTitle>
@@ -358,12 +320,9 @@ export default function MissionDetail({ missionId, onBack, onTrackVideo }: Missi
           {missionTasks.map((task: TaskType) => {
             const done = tasksCompleted[task];
             const taskInfo = TASK_LABELS[task];
-            const isWatch = task === 'WATCH';
-            const isShare = task === 'SHARE';
-            const isComment = task === 'COMMENT';
 
-            // Skip WATCH (handled above), SHARE (handled below), COMMENT (handled below)
-            if (isWatch || isShare || isComment) return null;
+            // WATCH is handled in the dedicated card above
+            if (task === 'WATCH') return null;
 
             return (
               <div key={task} className="space-y-2">
@@ -388,196 +347,142 @@ export default function MissionDetail({ missionId, onBack, onTrackVideo }: Missi
                   </div>
                   {done && <CheckCircle2 className="w-4 h-4 text-emerald-600" />}
                 </div>
+
+                {/* SHARE: paste TikTok share link for verification */}
+                {task === 'SHARE' && !isReadOnly && (
+                  <div className="ml-9 space-y-2">
+                    <p className="text-xs text-muted-foreground">
+                      Partagez la vidéo sur TikTok, puis collez ici le lien de partage que TikTok vous a donné.
+                    </p>
+                    <div className="flex items-center gap-2">
+                      <LinkIcon className="w-4 h-4 text-muted-foreground shrink-0" />
+                      <Input
+                        value={shareLink}
+                        onChange={(e) => setShareLink(e.target.value)}
+                        placeholder="Collez le lien de partage TikTok ici..."
+                        type="url"
+                        disabled={isReadOnly}
+                        onClick={(e) => e.stopPropagation()}
+                      />
+                    </div>
+                    {shareLink && (
+                      <p className="text-[10px] text-emerald-600">✓ Lien de partage ajouté</p>
+                    )}
+                  </div>
+                )}
+
+                {/* SHARE: show link in read-only mode */}
+                {task === 'SHARE' && isReadOnly && shareLink && (
+                  <div className="ml-9 space-y-1">
+                    <p className="text-xs text-muted-foreground">Lien de partage :</p>
+                    <a
+                      href={shareLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-sm text-primary hover:underline break-all"
+                    >
+                      {shareLink}
+                    </a>
+                  </div>
+                )}
+
+                {/* COMMENT: AI suggestions + comment input */}
+                {task === 'COMMENT' && !isReadOnly && (
+                  <div className="ml-9 space-y-3">
+                    {/* Generate AI suggestions */}
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={(e) => { e.stopPropagation(); handleGenerateComments(); }}
+                      disabled={generatingComments}
+                      className="h-8 text-xs"
+                    >
+                      {generatingComments ? (
+                        <Loader2 className="w-3.5 h-3.5 mr-1 animate-spin" />
+                      ) : (
+                        <Sparkles className="w-3.5 h-3.5 mr-1" />
+                      )}
+                      {generatingComments ? 'Génération...' : 'Suggestions de commentaires IA'}
+                    </Button>
+
+                    {/* Suggested comments */}
+                    {suggestedComments.length > 0 && (
+                      <div className="space-y-1.5">
+                        <div className="grid gap-1.5 max-h-40 overflow-y-auto">
+                          {suggestedComments.map((suggestion, idx) => (
+                            <button
+                              key={idx}
+                              type="button"
+                              onClick={(e) => { e.stopPropagation(); handleSelectComment(suggestion); }}
+                              className={`text-left text-xs p-2.5 rounded-lg border transition-all cursor-pointer hover:border-primary hover:bg-primary/5 ${
+                                commentText === suggestion ? 'border-primary bg-primary/10' : 'border-border bg-background'
+                              }`}
+                            >
+                              <span className="text-muted-foreground mr-1.5">#{idx + 1}</span>
+                              {suggestion}
+                              {commentText === suggestion && (
+                                <Check className="w-3 h-3 inline-block ml-1.5 text-primary" />
+                              )}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Comment text */}
+                    <div className="space-y-1.5">
+                      <Label className="text-xs">Votre commentaire *</Label>
+                      <Textarea
+                        value={commentText}
+                        onChange={(e) => setCommentText(e.target.value)}
+                        placeholder="Écrivez ou collez votre commentaire ici..."
+                        rows={2}
+                        onClick={(e) => e.stopPropagation()}
+                      />
+                    </div>
+
+                    {/* Comment proof URL */}
+                    <div className="space-y-1.5">
+                      <Label className="text-xs">Lien du commentaire TikTok</Label>
+                      <Input
+                        value={commentProofUrl}
+                        onChange={(e) => setCommentProofUrl(e.target.value)}
+                        placeholder="https://www.tiktok.com/@user/video/...#comment-..."
+                        type="url"
+                        onClick={(e) => e.stopPropagation()}
+                      />
+                      <p className="text-[10px] text-muted-foreground">
+                        Collez le lien direct vers votre commentaire
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {/* COMMENT: show in read-only mode */}
+                {task === 'COMMENT' && isReadOnly && (
+                  <div className="ml-9 space-y-2">
+                    {commentText && (
+                      <div className="bg-muted rounded-lg p-2.5 text-sm italic">
+                        &ldquo;{commentText}&rdquo;
+                      </div>
+                    )}
+                    {commentProofUrl && (
+                      <a
+                        href={commentProofUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-xs text-primary hover:underline break-all"
+                      >
+                        {commentProofUrl}
+                      </a>
+                    )}
+                  </div>
+                )}
               </div>
             );
           })}
         </CardContent>
       </Card>
-
-      {/* SHARE task — share the video link */}
-      {hasShareTask && (
-        <Card className={`border-2 ${tasksCompleted['SHARE'] ? 'border-emerald-300 bg-emerald-50/30' : 'border-primary/30 bg-primary/5'}`}>
-          <CardHeader className="pb-3">
-            <CardTitle className="text-base flex items-center gap-2">
-              <Share2 className="w-5 h-5 text-primary" />
-              Partager la vidéo
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {!tasksCompleted['SHARE'] && !isReadOnly && (
-              <>
-                <p className="text-sm text-muted-foreground">
-                  Partagez le lien de la vidéo pour valider cette tâche.
-                </p>
-                <div className="flex items-center gap-2 p-3 bg-muted rounded-lg">
-                  <ExternalLink className="w-4 h-4 text-muted-foreground shrink-0" />
-                  <span className="text-sm text-primary truncate flex-1">
-                    {videoUrl || 'Lien de la vidéo'}
-                  </span>
-                </div>
-                <div className="flex gap-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="flex-1"
-                    onClick={handleCopyLink}
-                  >
-                    {linkCopied ? <Check className="w-4 h-4 mr-1" /> : <Copy className="w-4 h-4 mr-1" />}
-                    {linkCopied ? 'Copié !' : 'Copier le lien'}
-                  </Button>
-                  <Button
-                    size="sm"
-                    className="flex-1"
-                    onClick={handleShareNative}
-                  >
-                    <Share2 className="w-4 h-4 mr-1" />
-                    Partager
-                  </Button>
-                </div>
-                <Button
-                  variant="default"
-                  className="w-full"
-                  onClick={() => toggleTask('SHARE')}
-                >
-                  <CheckCircle2 className="w-4 h-4 mr-1" />
-                  J&apos;ai partagé la vidéo
-                </Button>
-              </>
-            )}
-            {tasksCompleted['SHARE'] && (
-              <div className="flex items-center gap-2 text-emerald-700">
-                <CheckCircle2 className="w-5 h-5" />
-                <span className="text-sm font-medium">Vidéo partagée</span>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      )}
-
-      {/* COMMENT task — LLM-generated suggestions */}
-      {needsComment && !isReadOnly && (
-        <Card className="border-2 border-primary/20 bg-primary/5">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-base flex items-center gap-2">
-              <MessageSquare className="w-5 h-5 text-primary" />
-              Commenter la vidéo
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <p className="text-sm text-muted-foreground">
-              Publiez un commentaire pertinent sur la vidéo, puis collez le lien de votre commentaire.
-            </p>
-
-            {/* Generate AI suggestions button */}
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleGenerateComments}
-              disabled={generatingComments}
-              className="w-full sm:w-auto"
-            >
-              {generatingComments ? (
-                <Loader2 className="w-4 h-4 mr-1 animate-spin" />
-              ) : (
-                <Sparkles className="w-4 h-4 mr-1" />
-              )}
-              {generatingComments ? 'Génération en cours...' : 'Générer des suggestions de commentaires'}
-            </Button>
-
-            {/* Suggested comments */}
-            {suggestedComments.length > 0 && (
-              <div className="space-y-2">
-                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-                  Suggestions IA
-                </p>
-                <div className="grid gap-2 max-h-48 overflow-y-auto">
-                  {suggestedComments.map((suggestion, idx) => (
-                    <button
-                      key={idx}
-                      type="button"
-                      onClick={() => handleSelectComment(suggestion)}
-                      className={`text-left text-sm p-3 rounded-lg border transition-all cursor-pointer hover:border-primary hover:bg-primary/5 ${
-                        commentText === suggestion ? 'border-primary bg-primary/10' : 'border-border bg-background'
-                      }`}
-                    >
-                      <span className="text-xs text-muted-foreground mr-2">#{idx + 1}</span>
-                      {suggestion}
-                      {commentText === suggestion && (
-                        <Check className="w-3.5 h-3.5 inline-block ml-2 text-primary" />
-                      )}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Manual comment input */}
-            <div className="space-y-2">
-              <Label>Votre commentaire *</Label>
-              <Textarea
-                value={commentText}
-                onChange={(e) => setCommentText(e.target.value)}
-                placeholder="Écrivez ou collez votre commentaire ici..."
-                rows={3}
-              />
-            </div>
-
-            {/* Comment proof URL */}
-            <div className="space-y-2">
-              <Label>Lien du commentaire TikTok</Label>
-              <Input
-                value={commentProofUrl}
-                onChange={(e) => setCommentProofUrl(e.target.value)}
-                placeholder="https://www.tiktok.com/@user/video/12345#comment-67890"
-                type="url"
-              />
-              <p className="text-xs text-muted-foreground">
-                Collez ici le lien direct vers votre commentaire sur TikTok
-              </p>
-            </div>
-
-            {/* Checkbox to mark COMMENT done */}
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => toggleTask('COMMENT')}
-              disabled={!commentText.trim()}
-              className="w-full"
-            >
-              {tasksCompleted['COMMENT'] ? (
-                <><CheckCircle2 className="w-4 h-4 mr-1" /> Commentaire fait</>
-              ) : (
-                <><MessageSquare className="w-4 h-4 mr-1" /> J&apos;ai commenté la vidéo</>
-              )}
-            </Button>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Show comment if read-only */}
-      {needsComment && isReadOnly && (
-        <Card>
-          <CardContent className="p-4 space-y-3">
-            <Label>Votre commentaire</Label>
-            <div className="bg-muted rounded-lg p-3 text-sm italic">
-              &ldquo;{commentText}&rdquo;
-            </div>
-            {pm.commentProofUrl && (
-              <div className="space-y-1">
-                <p className="text-xs text-muted-foreground">Lien du commentaire :</p>
-                <a
-                  href={pm.commentProofUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-sm text-primary hover:underline break-all"
-                >
-                  {pm.commentProofUrl}
-                </a>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      )}
 
       {/* Submit */}
       {!isReadOnly && (
@@ -597,7 +502,12 @@ export default function MissionDetail({ missionId, onBack, onTrackVideo }: Missi
               Complétez toutes les tâches pour soumettre la mission
             </p>
           )}
-          {needsComment && !commentText.trim() && allTasksDone && (
+          {needsShare && !shareLink.trim() && allTasksDone && (
+            <p className="text-xs text-amber-600 text-center">
+              Le lien de partage est requis
+            </p>
+          )}
+          {needsComment && !commentText.trim() && allTasksDone && (!needsShare || shareLink.trim()) && (
             <p className="text-xs text-amber-600 text-center">
               Un commentaire est requis
             </p>
@@ -618,7 +528,6 @@ export default function MissionDetail({ missionId, onBack, onTrackVideo }: Missi
                 Votre mission a été validée. Notez l'expérience avec le promoteur :
               </p>
 
-              {/* Stars */}
               <div className="flex items-center gap-1">
                 {[1, 2, 3, 4, 5].map((star) => (
                   <button
@@ -645,7 +554,6 @@ export default function MissionDetail({ missionId, onBack, onTrackVideo }: Missi
                 )}
               </div>
 
-              {/* Optional comment */}
               {ratingScore > 0 && (
                 <div className="space-y-2">
                   <Label>Commentaire (optionnel)</Label>
