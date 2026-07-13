@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { getLevelFromMissions, LEVELS } from "@/lib/constants";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
@@ -26,6 +27,7 @@ export async function GET(
         comments: {
           orderBy: { createdAt: "desc" },
         },
+        ratings: true,
       },
     });
 
@@ -46,21 +48,35 @@ export async function PATCH(
   try {
     const { id } = await context.params;
     const body = await request.json();
-    const { tasksCompleted, status, commentText } = body;
+    const { tasksCompleted, status, commentText, commentProofUrl, screenshotUrls } = body;
 
     const existing = await db.participantMission.findUnique({
       where: { id },
-      include: { mission: true },
+      include: {
+        mission: {
+          include: {
+            campaign: { select: { promoteurId: true } },
+          },
+        },
+      },
     });
 
     if (!existing) {
       return NextResponse.json({ error: "Mission participant non trouvée" }, { status: 404 });
     }
 
-    const data: any = {};
+    const data: Record<string, unknown> = {};
 
     if (tasksCompleted) {
       data.tasksCompleted = JSON.stringify(tasksCompleted);
+    }
+
+    if (commentProofUrl !== undefined) {
+      data.commentProofUrl = commentProofUrl;
+    }
+
+    if (screenshotUrls !== undefined) {
+      data.screenshotUrls = typeof screenshotUrls === 'string' ? screenshotUrls : JSON.stringify(screenshotUrls);
     }
 
     if (status) {
@@ -103,6 +119,7 @@ export async function PATCH(
               campaign: { select: { videoTitle: true, id: true, promoteurId: true } },
             },
           },
+          ratings: true,
         },
       });
 
@@ -115,6 +132,54 @@ export async function PATCH(
             moderationStatus: "PENDING",
           },
         });
+      }
+
+      // When status changes to COMPLETED and all tasks are done, update user stats
+      if (data.status === "COMPLETED" && existing.status !== "COMPLETED") {
+        const user = await tx.user.findUnique({
+          where: { id: existing.userId },
+          select: { totalMissionsCompleted: true, level: true },
+        });
+
+        if (user) {
+          const newCompletedCount = user.totalMissionsCompleted + 1;
+          const newLevel = getLevelFromMissions(newCompletedCount);
+
+          const updateData: Record<string, unknown> = {
+            totalMissionsCompleted: newCompletedCount,
+          };
+
+          // Level up
+          if (newLevel > user.level) {
+            updateData.level = newLevel;
+            const levelInfo = LEVELS[Math.min(newLevel - 1, LEVELS.length - 1)];
+
+            // Create level up notification
+            await tx.notification.create({
+              data: {
+                userId: existing.userId,
+                title: "Niveau supérieur !",
+                message: `Félicitations ! Vous êtes passé au niveau ${newLevel} : ${levelInfo.name}`,
+                type: "LEVEL_UP",
+              },
+            });
+          }
+
+          // Create mission completed notification
+          await tx.notification.create({
+            data: {
+              userId: existing.userId,
+              title: "Mission soumise",
+              message: `Votre mission "${pm.mission?.campaign?.videoTitle || 'Mission'}" a été soumise et est en attente de validation.`,
+              type: "NEW_MISSION",
+            },
+          });
+
+          await tx.user.update({
+            where: { id: existing.userId },
+            data: updateData,
+          });
+        }
       }
 
       return pm;

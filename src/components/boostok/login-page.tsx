@@ -471,7 +471,7 @@ export default function LoginPage() {
               Boost<span className="text-primary">ok</span>
             </CardTitle>
             <CardDescription className="text-muted-foreground mt-1">
-              Plateforme de promotion vidéo
+              Plateforme de promotion vidéo au Togo
             </CardDescription>
           </CardHeader>
           <CardContent className="px-8 pb-8">

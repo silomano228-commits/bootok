@@ -14,12 +14,22 @@ model User {
   phone          String?
   password       String?
   avatar         String?
-  provider       String?          // "CREDENTIALS" | "GOOGLE" | "TIKTOK"
+  provider       String?
   providerAccountId String?
   role           String   @default("PARTICIPANT")
   status         String   @default("ACTIVE")
   reputation     Int      @default(50)
+  level          Int      @default(1)
+  totalMissionsCompleted Int @default(0)
+  totalEarnings  Int      @default(0)
+  rating         Float    @default(0)
+  ratingCount    Int      @default(0)
   kycVerified    Boolean  @default(false)
+  phoneVerified  Boolean  @default(false)
+  otpCode        String?
+  otpExpiry      DateTime?
+  dailyMissionCount Int   @default(0)
+  lastMissionDate DateTime?
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
@@ -33,11 +43,15 @@ model User {
   withdrawals        Withdrawal[]
   notifications      Notification[]
   auditLogs          AuditLog[]
+  ratingsGiven       Rating[] @relation("Rater")
+  ratingsReceived    Rating[] @relation("Rated")
 
   @@index([role])
   @@index([status])
   @@index([email])
   @@index([provider, providerAccountId])
+  @@index([level])
+  @@index([rating])
 }
 
 model Wallet {
@@ -106,6 +120,7 @@ model Mission {
 
   campaign           Campaign              @relation(fields: [campaignId], references: [id], onDelete: Cascade)
   participantMissions ParticipantMission[]
+  videoClicks        VideoClick[]
 
   @@index([campaignId])
   @@index([status])
@@ -118,7 +133,8 @@ model ParticipantMission {
   status            String    @default("ACCEPTED")
   tasksCompleted    String    @default("{}")
   commentText       String?
-  screenshotUrl     String?
+  commentProofUrl   String?
+  screenshotUrls    String?
   validatedBy       String?
   validatedAt       DateTime?
   refusedReason     String?
@@ -128,6 +144,7 @@ model ParticipantMission {
   user    User     @relation(fields: [userId], references: [id], onDelete: Restrict)
   mission Mission  @relation(fields: [missionId], references: [id], onDelete: Cascade)
   comments Comment[]
+  ratings  Rating[]
 
   @@unique([userId, missionId])
   @@index([userId])
@@ -144,7 +161,7 @@ model Comment {
   moderationStatus     String   @default("PENDING")
   adminDecision        String?
   createdAt            DateTime @default(now())
-  updatedAt            DateTime @updatedAt
+  updatedAt            DateTime @default(now())
 
   participantMission ParticipantMission @relation(fields: [participantMissionId], references: [id], onDelete: Cascade)
 
@@ -252,4 +269,36 @@ model AuditLog {
   @@index([userId])
   @@index([action])
   @@index([createdAt])
+}
+
+model Rating {
+  id                   String   @id @default(cuid())
+  fromUserId           String
+  toUserId             String
+  participantMissionId String?
+  score                Int
+  comment              String?
+  createdAt            DateTime @default(now())
+
+  rater  User @relation("Rater", fields: [fromUserId], references: [id], onDelete: Cascade)
+  rated  User @relation("Rated", fields: [toUserId], references: [id], onDelete: Cascade)
+  participantMission ParticipantMission? @relation(fields: [participantMissionId], references: [id], onDelete: Cascade)
+
+  @@unique([fromUserId, toUserId, participantMissionId])
+  @@index([toUserId])
+  @@index([score])
+}
+
+model VideoClick {
+  id         String   @id @default(cuid())
+  missionId  String
+  userId     String
+  clickedAt  DateTime @default(now())
+  completed  Boolean  @default(false)
+  duration   Int      @default(0)
+
+  mission Mission @relation(fields: [missionId], references: [id], onDelete: Cascade)
+
+  @@index([missionId])
+  @@index([userId])
 }

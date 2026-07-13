@@ -8,15 +8,20 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { TASK_LABELS } from '@/lib/constants';
 import { formatCurrency } from '@/lib/format';
 import { useAuthStore } from '@/lib/store';
-import { Video, Users, Gift, CheckCircle2, Loader2 } from 'lucide-react';
+import { Video, Users, Gift, CheckCircle2, Loader2, Check } from 'lucide-react';
 import type { Mission } from '@/lib/types';
 import { toast } from 'sonner';
 
-export default function AvailableMissions() {
+interface AvailableMissionsProps {
+  onAcceptMission?: (participantMissionId: string) => void;
+}
+
+export default function AvailableMissions({ onAcceptMission }: AvailableMissionsProps) {
   const { user } = useAuthStore();
   const [missions, setMissions] = useState<Mission[]>([]);
   const [loading, setLoading] = useState(true);
   const [accepting, setAccepting] = useState<string | null>(null);
+  const [acceptedIds, setAcceptedIds] = useState<Set<string>>(new Set());
 
   const fetchMissions = useCallback(async () => {
     if (!user) return;
@@ -37,20 +42,47 @@ export default function AvailableMissions() {
     if (!user) return;
     setAccepting(missionId);
     try {
-      const res = await fetch(`/api/missions/${missionId}/accept`, {
+      const res = await fetch('/api/accept-mission-enhanced', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userId: user.id }),
+        body: JSON.stringify({ missionId, userId: user.id }),
       });
       if (res.ok) {
-        toast.success('Mission acceptée !');
-        fetchMissions();
+        const data = await res.json();
+        toast.success('Mission acceptée ! Redirection...');
+
+        // Mark as accepted for visual feedback
+        setAcceptedIds((prev) => new Set(prev).add(missionId));
+
+        // Navigate after a brief delay to show the success state
+        setTimeout(() => {
+          if (onAcceptMission && data.id) {
+            onAcceptMission(data.id);
+          }
+        }, 800);
+
+        // Re-fetch the list in background
+        setTimeout(() => {
+          fetchMissions();
+        }, 1200);
       } else {
         const err = await res.json().catch(() => ({}));
-        toast.error(err.error || 'Erreur');
+        if (err.code === 'DAILY_LIMIT_REACHED') {
+          toast.error(err.message || `Limite quotidienne de ${err.maxDaily} missions atteinte`, {
+            description: `Missions acceptées aujourd'hui : ${err.dailyCount}/${err.maxDaily}`,
+            duration: 5000,
+          });
+        } else {
+          toast.error(err.error || 'Erreur lors de l\'acceptation');
+        }
       }
-    } catch { toast.error('Erreur réseau'); }
-    finally { setAccepting(null); }
+    } catch {
+      toast.error('Erreur réseau');
+    }
+    finally {
+      // Keep accepting state for the animation duration
+      setTimeout(() => setAccepting(null), 800);
+    }
   };
 
   if (loading) {
@@ -66,13 +98,29 @@ export default function AvailableMissions() {
       {missions.map((m) => {
         const tasks = typeof m.tasks === 'string' ? JSON.parse(m.tasks) : m.tasks;
         const slotsLeft = m.maxSlots - m.currentSlots;
+        const isAccepted = acceptedIds.has(m.id);
+        const isAccepting = accepting === m.id;
+
         return (
-          <Card key={m.id} className="flex flex-col hover:shadow-md transition-shadow">
+          <Card
+            key={m.id}
+            className={`flex flex-col transition-all duration-500 ${
+              isAccepted
+                ? 'bg-emerald-50 border-emerald-300 scale-[0.98] opacity-80'
+                : 'hover:shadow-md'
+            }`}
+          >
             <CardContent className="p-4 flex flex-col flex-1 gap-3">
               {/* Campaign info */}
               <div className="flex items-start gap-3">
-                <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
-                  <Video className="w-5 h-5 text-primary" />
+                <div className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
+                  isAccepted ? 'bg-emerald-100' : 'bg-primary/10'
+                }`}>
+                  {isAccepted ? (
+                    <Check className="w-5 h-5 text-emerald-600" />
+                  ) : (
+                    <Video className="w-5 h-5 text-primary" />
+                  )}
                 </div>
                 <div className="min-w-0">
                   <h3 className="font-semibold text-sm truncate">
@@ -111,17 +159,31 @@ export default function AvailableMissions() {
 
               {/* Action */}
               <Button
-                className="w-full mt-1"
+                className={`w-full mt-1 transition-all ${
+                  isAccepted
+                    ? 'bg-emerald-600 hover:bg-emerald-600 text-white'
+                    : ''
+                }`}
                 size="sm"
-                disabled={slotsLeft <= 0 || accepting === m.id || m.status !== 'ACTIVE'}
+                disabled={slotsLeft <= 0 || isAccepting || isAccepted || m.status !== 'ACTIVE'}
                 onClick={() => handleAccept(m.id)}
               >
-                {accepting === m.id ? (
-                  <Loader2 className="w-4 h-4 mr-1 animate-spin" />
+                {isAccepted ? (
+                  <>
+                    <CheckCircle2 className="w-4 h-4 mr-1" />
+                    Acceptée !
+                  </>
+                ) : isAccepting ? (
+                  <>
+                    <Loader2 className="w-4 h-4 mr-1 animate-spin" />
+                    Acceptation...
+                  </>
                 ) : (
-                  <CheckCircle2 className="w-4 h-4 mr-1" />
+                  <>
+                    <CheckCircle2 className="w-4 h-4 mr-1" />
+                    Accepter la mission
+                  </>
                 )}
-                {slotsLeft <= 0 ? 'Complet' : 'Accepter la mission'}
               </Button>
             </CardContent>
           </Card>

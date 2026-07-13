@@ -24,15 +24,19 @@ import ParticipantDashboard from '@/components/boostok/participant/participant-d
 import AvailableMissions from '@/components/boostok/participant/available-missions';
 import MyMissions from '@/components/boostok/participant/my-missions';
 import MissionDetail from '@/components/boostok/participant/mission-detail';
+import VideoTracker from '@/components/boostok/participant/video-tracker';
 import ReputationView from '@/components/boostok/participant/reputation-view';
 
 // Shared
 import WalletView from '@/components/boostok/shared/wallet-view';
 import MessagingView from '@/components/boostok/shared/messaging-view';
+import LeaderboardView from '@/components/boostok/shared/leaderboard-view';
+import ProfileView from '@/components/boostok/shared/profile-view';
+import HowItWorks from '@/components/boostok/shared/how-it-works';
 
 export default function Home() {
   const { isAuthenticated, user } = useAuthStore();
-  const [subView, setSubView] = useState<{ type: string; id?: string } | null>(null);
+  const [subView, setSubView] = useState<{ type: string; id?: string; videoUrl?: string } | null>(null);
 
   if (!isAuthenticated || !user) {
     return <LoginPage />;
@@ -53,6 +57,26 @@ export default function Home() {
           return (
             <MissionDetail
               missionId={subView.id!}
+              onBack={() => { setSubView(null); }}
+              onTrackVideo={(missionId: string, videoUrl: string) => {
+                setSubView({ type: 'video-tracker', id: missionId, videoUrl });
+              }}
+            />
+          );
+        case 'video-tracker':
+          return (
+            <VideoTracker
+              missionId={subView.id!}
+              videoUrl={subView.videoUrl || ''}
+              onBack={() => {
+                setSubView({ type: 'mission-detail', id: subView.id });
+              }}
+            />
+          );
+        case 'profile':
+          return (
+            <ProfileView
+              userId={subView.id}
               onBack={() => { setSubView(null); }}
             />
           );
@@ -82,6 +106,8 @@ export default function Home() {
             return <FinancialManagement />;
           case 'reputation':
             return <ReputationReview />;
+          case 'leaderboard':
+            return <LeaderboardView />;
           case 'messages':
             return <MessagingView />;
           default:
@@ -111,6 +137,8 @@ export default function Home() {
             );
           case 'wallet':
             return <WalletView />;
+          case 'leaderboard':
+            return <LeaderboardView />;
           case 'messages':
             return <MessagingView />;
           default:
@@ -127,7 +155,13 @@ export default function Home() {
               />
             );
           case 'available-missions':
-            return <AvailableMissions />;
+            return (
+              <AvailableMissions
+                onAcceptMission={(participantMissionId: string) => {
+                  setSubView({ type: 'mission-detail', id: participantMissionId });
+                }}
+              />
+            );
           case 'my-missions':
             return (
               <MyMissions
@@ -136,8 +170,10 @@ export default function Home() {
             );
           case 'wallet':
             return <WalletView />;
-          case 'reputation':
-            return <ReputationView />;
+          case 'profile':
+            return <ProfileView />;
+          case 'leaderboard':
+            return <LeaderboardView />;
           case 'messages':
             return <MessagingView />;
           default:

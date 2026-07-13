@@ -6,12 +6,12 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Progress } from '@/components/ui/progress';
-import { TASK_LABELS } from '@/lib/constants';
+import { TASK_LABELS, LEVELS, getLevelInfo, getLevelFromMissions } from '@/lib/constants';
 import { formatCurrency, formatDate, getReputationColor, getReputationBgColor } from '@/lib/format';
 import { useAuthStore } from '@/lib/store';
 import { MISSION_STATUS_LABELS } from '@/lib/constants';
 import {
-  Star, Wallet, TrendingUp, CheckCircle2, ArrowRight, ClipboardList,
+  Star, Wallet, TrendingUp, CheckCircle2, ArrowRight, ClipboardList, Award, Zap,
 } from 'lucide-react';
 import type { ParticipantMission } from '@/lib/types';
 
@@ -42,6 +42,15 @@ export default function ParticipantDashboard({ onAvailableMissions, onMyMissions
   const reputationLabel = reputation >= 80 ? 'Excellent' : reputation >= 50 ? 'Bon' : 'Faible';
   const reputationColor = getReputationColor(reputation);
   const reputationBg = getReputationBgColor(reputation);
+  const userLevel = user?.level || 1;
+  const levelInfo = getLevelInfo(userLevel);
+  const nextLevel = LEVELS.find(l => l.level === userLevel + 1);
+  const missionsForLevel = user?.totalMissionsCompleted || completedMissions.length;
+  const currentLevelMinMissions = levelInfo.minMissions;
+  const nextLevelMinMissions = nextLevel ? nextLevel.minMissions : currentLevelMinMissions;
+  const levelProgress = nextLevel
+    ? Math.round(((missionsForLevel - currentLevelMinMissions) / (nextLevelMinMissions - currentLevelMinMissions)) * 100)
+    : 100;
 
   return (
     <div className="space-y-6">
@@ -86,6 +95,31 @@ export default function ParticipantDashboard({ onAvailableMissions, onMyMissions
           );
         })}
       </div>
+
+      {/* Level card */}
+      <Card>
+        <CardContent className="p-4">
+          <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center gap-2">
+              <span className="text-2xl">{levelInfo.icon}</span>
+              <div>
+                <p className="text-sm font-bold">Niveau {userLevel} — {levelInfo.name}</p>
+                <p className="text-xs text-muted-foreground">
+                  {nextLevel ? `${missionsForLevel - currentLevelMinMissions}/${nextLevelMinMissions - currentLevelMinMissions} missions vers niveau ${userLevel + 1}` : 'Niveau maximum atteint !'}
+                </p>
+              </div>
+            </div>
+            <Badge variant="outline" className="text-xs font-medium">
+              <Zap className="w-3 h-3 mr-1" /> {missionsForLevel} missions
+            </Badge>
+          </div>
+          {nextLevel && (
+            <div className="relative h-2 rounded-full bg-muted overflow-hidden">
+              <div className="h-full rounded-full bg-primary transition-all duration-500" style={{ width: `${Math.min(levelProgress, 100)}%` }} />
+            </div>
+          )}
+        </CardContent>
+      </Card>
 
       {/* Reputation bar */}
       <Card>

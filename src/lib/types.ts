@@ -14,7 +14,13 @@ export interface User {
   role: UserRole;
   status: UserStatus;
   reputation: number;
+  level: number;
+  totalMissionsCompleted: number;
+  totalEarnings: number;
+  rating: number;
+  ratingCount: number;
   kycVerified: boolean;
+  phoneVerified: boolean;
   createdAt: string;
   updatedAt: string;
   wallet?: Wallet;
@@ -104,7 +110,8 @@ export interface ParticipantMission {
   status: ParticipantMissionStatus;
   tasksCompleted: Record<TaskType, boolean>;
   commentText?: string;
-  screenshotUrl?: string;
+  commentProofUrl?: string;
+  screenshotUrls?: string[];
   validatedBy?: string;
   validatedAt?: string;
   refusedReason?: string;
@@ -113,6 +120,7 @@ export interface ParticipantMission {
   user?: User;
   mission?: Mission;
   comments?: Comment[];
+  ratings?: Rating[];
 }
 
 // ==================== Comment ====================
@@ -190,7 +198,9 @@ export type NotificationType =
   | "CAMPAIGN_APPROVED"
   | "CAMPAIGN_REFUSED"
   | "WITHDRAWAL_REFUSED"
-  | "REPUTATION_WARNING";
+  | "REPUTATION_WARNING"
+  | "RATING_RECEIVED"
+  | "LEVEL_UP";
 
 export interface Notification {
   id: string;
@@ -227,6 +237,29 @@ export interface AuditLog {
   campaign?: Campaign;
 }
 
+// ==================== Rating ====================
+export interface Rating {
+  id: string;
+  fromUserId: string;
+  toUserId: string;
+  participantMissionId?: string;
+  score: number;
+  comment?: string;
+  createdAt: string;
+  rater?: User;
+  rated?: User;
+}
+
+// ==================== Video Click ====================
+export interface VideoClick {
+  id: string;
+  missionId: string;
+  userId: string;
+  clickedAt: string;
+  completed: boolean;
+  duration: number;
+}
+
 // ==================== Admin Stats ====================
 export interface AdminStats {
   totalParticipants: number;
@@ -245,4 +278,25 @@ export interface ReputationScore {
   score: number;
   reasons: string[];
   decision: "valider" | "refuser" | "a_verifier";
+}
+
+// ==================== Gamification ====================
+export interface LevelInfo {
+  level: number;
+  name: string;
+  minMissions: number;
+  icon: string;
+  color: string;
+}
+
+// ==================== Leaderboard ====================
+export interface LeaderboardEntry {
+  userId: string;
+  name: string;
+  avatar?: string;
+  level: number;
+  reputation: number;
+  totalMissionsCompleted: number;
+  totalEarnings: number;
+  rating: number;
 }

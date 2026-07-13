@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { BUDGET_TIERS } from "@/lib/constants";
+import { BUDGET_TIERS, getLevelFromMissions } from "@/lib/constants";
 
 export async function POST() {
   try {
@@ -487,7 +487,50 @@ export async function POST() {
       });
     }
 
-    // ===== 12. Create Audit Logs =====
+    // ===== 12. Update participant stats (levels, totalMissions, earnings) =====
+    const validatedCounts: Record<string, number> = {};
+    const validatedEarnings: Record<string, number> = {};
+    for (const assignment of missionAssignments) {
+      if (assignment.status === "VALIDATED") {
+        const pId = participants[assignment.participantIdx].user.id;
+        validatedCounts[pId] = (validatedCounts[pId] || 0) + 1;
+        const m = missions[assignment.missionIdx];
+        validatedEarnings[pId] = (validatedEarnings[pId] || 0) + Math.round(m.reward * 0.9); // net reward
+      }
+    }
+    for (const [userId, count] of Object.entries(validatedCounts)) {
+      const level = getLevelFromMissions(count);
+      await db.user.update({
+        where: { id: userId },
+        data: {
+          totalMissionsCompleted: count,
+          totalEarnings: validatedEarnings[userId] || 0,
+          level,
+        },
+      });
+    }
+
+    // Set some ratings for demo
+    await db.rating.create({
+      data: { fromUserId: promoteurs[0].user.id, toUserId: participants[0].user.id, participantMissionId: missionAssignments[0].missionIdx ? (await db.participantMission.findFirst({ where: { userId: participants[0].user.id, missionId: missions[0].id }, select: { id: true } }))?.id : undefined, score: 5, comment: "Excellent travail !" },
+    });
+    await db.rating.create({
+      data: { fromUserId: promoteurs[1].user.id, toUserId: participants[1].user.id, participantMissionId: (await db.participantMission.findFirst({ where: { userId: participants[1].user.id, missionId: missions[2].id }, select: { id: true } }))?.id, score: 4, comment: "Bon participant" },
+    });
+    await db.rating.create({
+      data: { fromUserId: promoteurs[1].user.id, toUserId: participants[4].user.id, participantMissionId: (await db.participantMission.findFirst({ where: { userId: participants[4].user.id, missionId: missions[1].id }, select: { id: true } }))?.id, score: 5, comment: "Très professionnel" },
+    });
+    // Recalculate ratings
+    for (const [userId] of Object.entries(validatedCounts)) {
+      const ratings = await db.rating.findMany({ where: { toUserId: userId } });
+      const avgRating = ratings.length > 0 ? ratings.reduce((s, r) => s + r.score, 0) / ratings.length : 0;
+      await db.user.update({
+        where: { id: userId },
+        data: { rating: Math.round(avgRating * 10) / 10, ratingCount: ratings.length },
+      });
+    }
+
+    // ===== 13. Create Audit Logs =====
     await db.auditLog.create({
       data: {
         userId: admin.id,

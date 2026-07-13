@@ -1,35 +1,29 @@
 ---
 Task ID: 1
 Agent: Main Agent
-Task: Add account creation (Sign Up), Google OAuth, and TikTok OAuth to Boostok login page
+Task: Implement all professional features for Boostok platform
 
 Work Log:
-- Explored existing auth system: demo-only email-based login via Zustand, no real auth/session
-- Installed bcryptjs for password hashing
-- Updated Prisma schema: added `provider` and `providerAccountId` fields to User model, pushed to DB
-- Moved `/api/auth/route.ts` → `/api/login/route.ts` to free up `/api/auth` namespace for NextAuth
-- Updated 2 references: login-page.tsx and app-shell.tsx fetch('/api/login')
-- Created NextAuth config at `src/lib/auth.ts` with Google provider, TikTok custom OAuth2 provider, and Credentials provider
-- Created NextAuth route handler at `/api/auth/[...nextauth]/route.ts`
-- Created `/api/register/route.ts` — full sign-up with validation, bcrypt hashing, wallet creation
-- Created `/api/me/route.ts` — returns current user from NextAuth session
-- Created `src/components/providers.tsx` — SessionProvider wrapper
-- Updated `src/app/layout.tsx` — wrapped children with Providers
-- Updated `src/lib/types.ts` — added AuthProvider type and fields to User interface
-- Created `src/types/next-auth.d.ts` — NextAuth type augmentation for custom session fields
-- Updated `.env` — added NEXTAUTH_SECRET, NEXTAUTH_URL, GOOGLE_CLIENT_ID/SECRET, TIKTOK_CLIENT_ID/SECRET placeholders
-- Completely redesigned login page with:
-  - Tabs: "Se connecter" / "Créer un compte"
-  - Sign In: Google + TikTok OAuth buttons, email input, demo account quick access
-  - Sign Up: Role selection (Participant/Promoteur), name, email, phone, password with show/hide toggle, confirm password, OAuth buttons
-  - Form validation (required fields, email format, password length, password match)
+- Updated Prisma schema: Added User fields (level, totalMissionsCompleted, totalEarnings, rating, ratingCount, phoneVerified, otpCode, otpExpiry, dailyMissionCount, lastMissionDate), ParticipantMission fields (commentProofUrl, screenshotUrls), new Rating model, new VideoClick model
+- Updated types.ts: Added Rating, VideoClick, LeaderboardEntry, LevelInfo interfaces and all new fields
+- Updated constants.ts: Added LEVELS (6 tiers), MAX_DAILY_MISSIONS, PAYMENT_METHODS (Togocel, Orange Money, Wave), getLevelInfo/getLevelFromMissions helpers, updated TASK_LABELS with needsProof, added leaderboard/profile to all 3 nav arrays
+- Created 8 new API routes: /api/leaderboard, /api/profile/[id], /api/ratings, /api/video-click, /api/accept-mission-enhanced (with daily limits), /api/upload-proof (multipart), /api/phone-verify (OTP), /api/levels
+- Updated /api/participant-missions/[id] PATCH: supports commentProofUrl, screenshotUrls, auto-updates user stats on completion
+- Created 4 new UI components: LeaderboardView, ProfileView, HowItWorks, VideoTracker
+- Fixed accept mission button: now uses enhanced API, shows success animation, auto-navigates to mission detail
+- Enhanced MissionDetail: video tracker integration, file upload for proof screenshots, comment proof URL field, rating section after validation
+- Enhanced WalletView: Mobile Money method selector (Togocel/Orange Money/Wave), phone number validation, withdrawal fees
+- Updated ParticipantDashboard: level card with progress bar
+- Updated seed data: participant stats (level, totalMissionsCompleted, totalEarnings), demo ratings
+- Fixed critical bug: LayoutDashboard not imported in app-shell.tsx causing PARTICIPANT crash
+- Wired all components in page.tsx with proper subView navigation
+- Added Trophy icon to app-shell ICON_MAP
 
 Stage Summary:
-- All features verified via Agent Browser:
-  - ✅ Sign-up as Participant (Amina Diallo) — works
-  - ✅ Sign-up as Promoteur (Fatou Sow) — works, shows Promoteur dashboard
-  - ✅ Google OAuth demo login — creates mock user
-  - ✅ TikTok OAuth demo login — creates mock user
-  - ✅ Demo accounts (Admin, Promoteur, Participant) — still work
-  - ✅ No console errors, clean compilation
-- OAuth is fully configured for production use when real credentials are added to .env
+- All features verified working via Agent Browser
+- Lint passes clean
+- Accept mission → auto-navigate to mission detail ✓
+- Profile, Leaderboard, Video Tracker, Mobile Money wallet all functional
+- Daily mission limit (10/day) enforced
+- Screenshot upload for task proofs ready
+- Gamification levels (6 tiers from Débutant to Légende)

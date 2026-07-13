@@ -1,6 +1,6 @@
-import type { TaskType, CampaignStatus, ParticipantMissionStatus, TransactionType, TransactionStatus, ModerationStatus, UserRole } from "./types";
+import type { TaskType, CampaignStatus, ParticipantMissionStatus, TransactionType, TransactionStatus, ModerationStatus, UserRole, LevelInfo } from "./types";
 
-// ==================== Budget Tiers (amounts in XOF, stored as cents in DB) ====================
+// ==================== Budget Tiers (amounts in XOF) ====================
 export const BUDGET_TIERS = [
   { label: "Pack Starter", amount: 5000, maxParticipants: 10 },
   { label: "Pack Pro", amount: 20000, maxParticipants: 50 },
@@ -10,16 +10,35 @@ export const BUDGET_TIERS = [
 
 export const COMMISSION_RATE = 10; // 10%
 
+// ==================== Gamification Levels ====================
+export const LEVELS: LevelInfo[] = [
+  { level: 1, name: "Débutant", minMissions: 0, icon: "🌱", color: "text-slate-500" },
+  { level: 2, name: "Actif", minMissions: 3, icon: "⚡", color: "text-green-500" },
+  { level: 3, name: "Expérimenté", minMissions: 10, icon: "🔥", color: "text-orange-500" },
+  { level: 4, name: "Expert", minMissions: 25, icon: "⭐", color: "text-amber-500" },
+  { level: 5, name: "Champion", minMissions: 50, icon: "🏆", color: "text-yellow-500" },
+  { level: 6, name: "Légende", minMissions: 100, icon: "💎", color: "text-purple-500" },
+];
+
+export const MAX_DAILY_MISSIONS = 10;
+
 // ==================== Task Labels ====================
-export const TASK_LABELS: Record<TaskType, { label: string; icon: string }> = {
-  WATCH: { label: "Regarder la vidéo", icon: "Eye" },
-  LIKE: { label: "Liker la vidéo", icon: "ThumbsUp" },
-  COMMENT: { label: "Commenter la vidéo", icon: "MessageSquare" },
-  SUBSCRIBE: { label: "S'abonner à la chaîne", icon: "UserPlus" },
-  SHARE: { label: "Partager la vidéo", icon: "Share2" },
+export const TASK_LABELS: Record<TaskType, { label: string; icon: string; needsProof: boolean }> = {
+  WATCH: { label: "Regarder la vidéo", icon: "Eye", needsProof: false },
+  LIKE: { label: "Liker la vidéo", icon: "ThumbsUp", needsProof: true },
+  COMMENT: { label: "Commenter la vidéo", icon: "MessageSquare", needsProof: false },
+  SUBSCRIBE: { label: "S'abonner à la chaîne", icon: "UserPlus", needsProof: true },
+  SHARE: { label: "Partager la vidéo", icon: "Share2", needsProof: true },
 };
 
 export const ALL_TASKS: TaskType[] = ["WATCH", "LIKE", "COMMENT", "SUBSCRIBE", "SHARE"];
+
+// ==================== Mobile Money Methods ====================
+export const PAYMENT_METHODS = [
+  { value: "TOGOCELTE", label: "Togocel (Moov Money)", placeholder: "+228 90 XX XX XX" },
+  { value: "ORANGE_MONEY", label: "Orange Money", placeholder: "+228 91 XX XX XX" },
+  { value: "WAVE", label: "Wave", placeholder: "+228 90 XX XX XX" },
+] as const;
 
 // ==================== Status Labels ====================
 export const CAMPAIGN_STATUS_LABELS: Record<CampaignStatus, { label: string; variant: "default" | "secondary" | "destructive" | "outline" }> = {
@@ -85,6 +104,7 @@ export const ADMIN_NAV = [
   { key: "missions", label: "Missions", icon: "Target" },
   { key: "financial", label: "Gestion financière", icon: "Wallet" },
   { key: "reputation", label: "Réputation IA", icon: "Brain" },
+  { key: "leaderboard", label: "Classement", icon: "Trophy" },
   { key: "messages", label: "Messagerie", icon: "MessageSquare" },
 ] as const;
 
@@ -93,6 +113,7 @@ export const PROMOTEUR_NAV = [
   { key: "create-campaign", label: "Créer une campagne", icon: "PlusCircle" },
   { key: "my-campaigns", label: "Mes campagnes", icon: "Video" },
   { key: "wallet", label: "Portefeuille", icon: "Wallet" },
+  { key: "leaderboard", label: "Classement", icon: "Trophy" },
   { key: "messages", label: "Messagerie", icon: "MessageSquare" },
 ] as const;
 
@@ -101,6 +122,20 @@ export const PARTICIPANT_NAV = [
   { key: "available-missions", label: "Missions disponibles", icon: "Search" },
   { key: "my-missions", label: "Mes missions", icon: "ClipboardList" },
   { key: "wallet", label: "Portefeuille", icon: "Wallet" },
-  { key: "reputation", label: "Ma réputation", icon: "Star" },
+  { key: "profile", label: "Mon profil", icon: "User" },
+  { key: "leaderboard", label: "Classement", icon: "Trophy" },
   { key: "messages", label: "Messagerie", icon: "MessageSquare" },
 ] as const;
+
+// ==================== Helper Functions ====================
+export function getLevelInfo(level: number): LevelInfo {
+  return LEVELS[Math.min(level - 1, LEVELS.length - 1)] || LEVELS[0];
+}
+
+export function getLevelFromMissions(completed: number): number {
+  let lvl = 1;
+  for (const l of LEVELS) {
+    if (completed >= l.minMissions) lvl = l.level;
+  }
+  return lvl;
+}
