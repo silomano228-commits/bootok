@@ -14,8 +14,8 @@ import { formatCurrency } from '@/lib/format';
 import { useAuthStore } from '@/lib/store';
 import {
   ArrowLeft, ExternalLink, Loader2, CheckCircle2, Eye, ThumbsUp,
-  MessageSquare, UserPlus, Share2, Send, Star, Play, Link as LinkIcon,
-  Clock, Sparkles, Check,
+  MessageSquare, UserPlus, Share2, Send, Star, Play, Copy, Link as LinkIcon,
+  Clock, Sparkles, Check, RefreshCw,
 } from 'lucide-react';
 import type { ParticipantMission, TaskType } from '@/lib/types';
 import { toast } from 'sonner';
@@ -39,14 +39,14 @@ export default function MissionDetail({ missionId, onBack, onTrackVideo }: Missi
   const [pm, setPm] = useState<ParticipantMission | null>(null);
   const [loading, setLoading] = useState(true);
   const [tasksCompleted, setTasksCompleted] = useState<Record<TaskType, boolean>>({});
-  const [commentText, setCommentText] = useState('');
-  const [commentProofUrl, setCommentProofUrl] = useState('');
+  const [selectedComment, setSelectedComment] = useState('');
   const [shareLink, setShareLink] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
   // LLM comment suggestions
   const [suggestedComments, setSuggestedComments] = useState<string[]>([]);
   const [generatingComments, setGeneratingComments] = useState(false);
+  const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
 
   // Rating state
   const [ratingScore, setRatingScore] = useState(0);
@@ -64,8 +64,7 @@ export default function MissionDetail({ missionId, onBack, onTrackVideo }: Missi
           const parsed = typeof data.tasksCompleted === 'string' ? JSON.parse(data.tasksCompleted) : data.tasksCompleted;
           setTasksCompleted(parsed);
         }
-        if (data.commentText) setCommentText(data.commentText);
-        if (data.commentProofUrl) setCommentProofUrl(data.commentProofUrl);
+        if (data.commentText) setSelectedComment(data.commentText);
         // Restore share link from screenshotUrls if stored
         if (data.screenshotUrls) {
           try {
@@ -94,7 +93,6 @@ export default function MissionDetail({ missionId, onBack, onTrackVideo }: Missi
   const needsComment = missionTasks.includes('COMMENT');
   const needsShare = missionTasks.includes('SHARE');
   const canSubmit = allTasksDone
-    && (!needsComment || commentText.trim().length > 0)
     && (!needsShare || shareLink.trim().length > 0);
   const isReadOnly = pm && (pm.status === 'COMPLETED' || pm.status === 'VALIDATED' || pm.status === 'REFUSED');
   const hasWatchTask = missionTasks.includes('WATCH');
@@ -150,9 +148,21 @@ export default function MissionDetail({ missionId, onBack, onTrackVideo }: Missi
     finally { setGeneratingComments(false); }
   };
 
-  const handleSelectComment = (comment: string) => {
-    setCommentText(comment);
-    toast.success('Commentaire sélectionné !');
+  const handleCopyComment = async (comment: string, idx: number) => {
+    try {
+      await navigator.clipboard.writeText(comment);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = comment;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    }
+    setSelectedComment(comment);
+    setCopiedIdx(idx);
+    toast.success('Commentaire copié ! Collez-le sur TikTok.');
+    setTimeout(() => setCopiedIdx(null), 2000);
   };
 
   const handleSubmit = async () => {
@@ -163,8 +173,7 @@ export default function MissionDetail({ missionId, onBack, onTrackVideo }: Missi
         tasksCompleted,
         status: 'COMPLETED',
       };
-      if (commentText.trim()) body.commentText = commentText.trim();
-      if (commentProofUrl.trim()) body.commentProofUrl = commentProofUrl.trim();
+      if (selectedComment.trim()) body.commentText = selectedComment.trim();
       if (shareLink.trim()) body.screenshotUrls = JSON.stringify({ shareLink: shareLink.trim() });
 
       const res = await fetch(`/api/participant-missions/${missionId}`, {
@@ -386,96 +395,67 @@ export default function MissionDetail({ missionId, onBack, onTrackVideo }: Missi
                   </div>
                 )}
 
-                {/* COMMENT: AI suggestions + comment input */}
+                {/* COMMENT: AI-generated comment to copy */}
                 {task === 'COMMENT' && !isReadOnly && (
-                  <div className="ml-9 space-y-3">
-                    {/* Generate AI suggestions */}
+                  <div className="ml-9 space-y-3" onClick={(e) => e.stopPropagation()}>
+                    <p className="text-xs text-muted-foreground">
+                      Cliquez sur le bouton ci-dessous pour obtenir un commentaire, copiez-le et collez-le sur TikTok.
+                    </p>
                     <Button
-                      variant="ghost"
+                      variant="outline"
                       size="sm"
-                      onClick={(e) => { e.stopPropagation(); handleGenerateComments(); }}
+                      onClick={handleGenerateComments}
                       disabled={generatingComments}
-                      className="h-8 text-xs"
+                      className="w-full"
                     >
                       {generatingComments ? (
-                        <Loader2 className="w-3.5 h-3.5 mr-1 animate-spin" />
+                        <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />
+                      ) : suggestedComments.length > 0 ? (
+                        <RefreshCw className="w-4 h-4 mr-1.5" />
                       ) : (
-                        <Sparkles className="w-3.5 h-3.5 mr-1" />
+                        <Sparkles className="w-4 h-4 mr-1.5" />
                       )}
-                      {generatingComments ? 'Génération...' : 'Suggestions de commentaires IA'}
+                      {generatingComments
+                        ? 'Génération en cours...'
+                        : suggestedComments.length > 0
+                          ? 'Regénérer d\'autres commentaires'
+                          : 'Générer un commentaire'}
                     </Button>
-
-                    {/* Suggested comments */}
                     {suggestedComments.length > 0 && (
-                      <div className="space-y-1.5">
-                        <div className="grid gap-1.5 max-h-40 overflow-y-auto">
-                          {suggestedComments.map((suggestion, idx) => (
-                            <button
-                              key={idx}
-                              type="button"
-                              onClick={(e) => { e.stopPropagation(); handleSelectComment(suggestion); }}
-                              className={`text-left text-xs p-2.5 rounded-lg border transition-all cursor-pointer hover:border-primary hover:bg-primary/5 ${
-                                commentText === suggestion ? 'border-primary bg-primary/10' : 'border-border bg-background'
-                              }`}
+                      <div className="grid gap-2">
+                        {suggestedComments.map((comment, idx) => (
+                          <div
+                            key={idx}
+                            className={`p-3 rounded-lg border transition-all ${
+                              selectedComment === comment ? 'border-primary bg-primary/5' : 'border-border'
+                            }`}
+                          >
+                            <p className="text-sm">{comment}</p>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="mt-2 h-7 text-xs"
+                              onClick={() => handleCopyComment(comment, idx)}
                             >
-                              <span className="text-muted-foreground mr-1.5">#{idx + 1}</span>
-                              {suggestion}
-                              {commentText === suggestion && (
-                                <Check className="w-3 h-3 inline-block ml-1.5 text-primary" />
+                              {copiedIdx === idx ? (
+                                <><Check className="w-3.5 h-3.5 mr-1" /> Copié !</>
+                              ) : (
+                                <><Copy className="w-3.5 h-3.5 mr-1" /> Copier</>
                               )}
-                            </button>
-                          ))}
-                        </div>
+                            </Button>
+                          </div>
+                        ))}
                       </div>
                     )}
-
-                    {/* Comment text */}
-                    <div className="space-y-1.5">
-                      <Label className="text-xs">Votre commentaire *</Label>
-                      <Textarea
-                        value={commentText}
-                        onChange={(e) => setCommentText(e.target.value)}
-                        placeholder="Écrivez ou collez votre commentaire ici..."
-                        rows={2}
-                        onClick={(e) => e.stopPropagation()}
-                      />
-                    </div>
-
-                    {/* Comment proof URL */}
-                    <div className="space-y-1.5">
-                      <Label className="text-xs">Lien du commentaire TikTok</Label>
-                      <Input
-                        value={commentProofUrl}
-                        onChange={(e) => setCommentProofUrl(e.target.value)}
-                        placeholder="https://www.tiktok.com/@user/video/...#comment-..."
-                        type="url"
-                        onClick={(e) => e.stopPropagation()}
-                      />
-                      <p className="text-[10px] text-muted-foreground">
-                        Collez le lien direct vers votre commentaire
-                      </p>
-                    </div>
                   </div>
                 )}
 
-                {/* COMMENT: show in read-only mode */}
-                {task === 'COMMENT' && isReadOnly && (
-                  <div className="ml-9 space-y-2">
-                    {commentText && (
-                      <div className="bg-muted rounded-lg p-2.5 text-sm italic">
-                        &ldquo;{commentText}&rdquo;
-                      </div>
-                    )}
-                    {commentProofUrl && (
-                      <a
-                        href={commentProofUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-xs text-primary hover:underline break-all"
-                      >
-                        {commentProofUrl}
-                      </a>
-                    )}
+                {/* COMMENT: read-only — show the comment that was provided */}
+                {task === 'COMMENT' && isReadOnly && selectedComment && (
+                  <div className="ml-9">
+                    <div className="bg-muted rounded-lg p-2.5 text-sm italic">
+                      &ldquo;{selectedComment}&rdquo;
+                    </div>
                   </div>
                 )}
               </div>
@@ -505,11 +485,6 @@ export default function MissionDetail({ missionId, onBack, onTrackVideo }: Missi
           {needsShare && !shareLink.trim() && allTasksDone && (
             <p className="text-xs text-amber-600 text-center">
               Le lien de partage est requis
-            </p>
-          )}
-          {needsComment && !commentText.trim() && allTasksDone && (!needsShare || shareLink.trim()) && (
-            <p className="text-xs text-amber-600 text-center">
-              Un commentaire est requis
             </p>
           )}
         </>
