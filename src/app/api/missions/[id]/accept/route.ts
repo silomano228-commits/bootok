@@ -5,10 +5,11 @@ type RouteContext = { params: Promise<{ id: string }> };
 
 export async function POST(
   request: NextRequest,
-  _context: RouteContext
+  context: RouteContext
 ) {
   try {
-    const { missionId, userId } = await request.json();
+    const { id: missionId } = await context.params;
+    const { userId } = await request.json();
 
     if (!missionId || !userId) {
       return NextResponse.json({ error: "missionId et userId requis" }, { status: 400 });
