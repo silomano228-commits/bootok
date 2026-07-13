@@ -54,7 +54,7 @@ export type CampaignStatus =
   | "REFUSED"
   | "SUSPENDED";
 
-export type TaskType = "WATCH" | "LIKE" | "COMMENT" | "SUBSCRIBE" | "SHARE" | "CONNECT" | "FAVORITE";
+export type TaskType = "WATCH" | "LIKE" | "COMMENT" | "SUBSCRIBE" | "SHARE" | "FAVORITE";
 
 export interface Campaign {
   id: string;

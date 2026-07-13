@@ -15,7 +15,7 @@ import { useAuthStore } from '@/lib/store';
 import {
   ArrowLeft, ExternalLink, Loader2, CheckCircle2, Eye, ThumbsUp,
   MessageSquare, UserPlus, Share2, Send, Star, Play, Copy, Link as LinkIcon,
-  Clock, Check, UserCheck, Heart,
+  Clock, Check, Heart,
 } from 'lucide-react';
 import type { ParticipantMission, TaskType } from '@/lib/types';
 import { toast } from 'sonner';
@@ -26,7 +26,6 @@ const TASK_ICONS: Record<TaskType, React.ReactNode> = {
   COMMENT: <MessageSquare className="w-4 h-4" />,
   SUBSCRIBE: <UserPlus className="w-4 h-4" />,
   SHARE: <Share2 className="w-4 h-4" />,
-  CONNECT: <UserCheck className="w-4 h-4" />,
   FAVORITE: <Heart className="w-4 h-4" />,
 };
 

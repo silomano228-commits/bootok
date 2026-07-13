@@ -29,11 +29,10 @@ export const TASK_LABELS: Record<TaskType, { label: string; icon: string; needsP
   COMMENT: { label: "Commenter la vidéo", icon: "MessageSquare", needsProof: false },
   SUBSCRIBE: { label: "S'abonner à la chaîne", icon: "UserPlus", needsProof: false },
   SHARE: { label: "Partager la vidéo", icon: "Share2", needsProof: false },
-  CONNECT: { label: "Se connecter au compte", icon: "UserCheck", needsProof: false },
   FAVORITE: { label: "Mettre en favori", icon: "Heart", needsProof: false },
 };
 
-export const ALL_TASKS: TaskType[] = ["WATCH", "LIKE", "COMMENT", "SUBSCRIBE", "SHARE", "CONNECT", "FAVORITE"];
+export const ALL_TASKS: TaskType[] = ["WATCH", "LIKE", "COMMENT", "SUBSCRIBE", "SHARE", "FAVORITE"];
 
 // ==================== Mobile Money Methods ====================
 export const PAYMENT_METHODS = [
