@@ -255,7 +255,7 @@ export default function WalletView({ userId: propUserId }: WalletViewProps) {
             </div>
             <div className="space-y-2">
               <Label>Numéro de téléphone</Label>
-              <Input value={withdrawPhone} onChange={(e) => setWithdrawPhone(e.target.value)} placeholder="+225 07 XX XX XX XX" />
+              <Input value={withdrawPhone} onChange={(e) => setWithdrawPhone(e.target.value)} placeholder="+228 90 XX XX XX XX" />
             </div>
           </div>
           <DialogFooter>

@@ -41,9 +41,9 @@ export async function POST() {
 
     // ===== 3. Create Promoteurs with wallets =====
     const promoteursData = [
-      { email: "promoteur@boostok.com", name: "Amadou Diallo", phone: "+221 77 123 45 67", fundAmount: 200000 },
-      { email: "fatou@sow.sn", name: "Fatou Sow", phone: "+221 78 234 56 78", fundAmount: 150000 },
-      { email: "ibrahima@ndiaye.sn", name: "Ibrahima Ndiaye", phone: "+221 76 345 67 89", fundAmount: 300000 },
+      { email: "promoteur@boostok.com", name: "Komi Agbéko", phone: "+228 90 123 45 67", fundAmount: 200000 },
+      { email: "afi@mensah.tg", name: "Afi Mensah", phone: "+228 91 234 56 78", fundAmount: 150000 },
+      { email: "komlan@amouzou.tg", name: "Komlan Amouzou", phone: "+228 92 345 67 89", fundAmount: 300000 },
     ];
 
     const promoteurs: { user: any; wallet: any }[] = [];
@@ -96,14 +96,14 @@ export async function POST() {
 
     // ===== 4. Create Participants =====
     const participantsData = [
-      { email: "participant@boostok.com", name: "Moussa Ba", phone: "+221 77 456 78 90", reputation: 85, kycVerified: true },
-      { email: "aissatou@fall.sn", name: "Aissatou Fall", phone: "+221 78 567 89 01", reputation: 72, kycVerified: true },
-      { email: "omar@sy.sn", name: "Omar Sy", phone: "+221 76 678 90 12", reputation: 60, kycVerified: true },
-      { email: "khady@diop.sn", name: "Khady Diop", phone: "+221 77 789 01 23", reputation: 90, kycVerified: true },
-      { email: "mame@mbaye.sn", name: "Mame Mbaye", phone: "+221 78 890 12 34", reputation: 45, kycVerified: false },
-      { email: "cheikh@dia.sn", name: "Cheikh Dia", phone: "+221 76 901 23 45", reputation: 55, kycVerified: true },
-      { email: "ndeye@gueye.sn", name: "Ndeye Gueye", phone: "+221 77 012 34 56", reputation: 38, kycVerified: false },
-      { email: "saliou@kane.sn", name: "Saliou Kane", phone: "+221 78 111 22 33", reputation: 67, kycVerified: true },
+      { email: "participant@boostok.com", name: "Kossi Dzokoto", phone: "+228 90 456 78 90", reputation: 85, kycVerified: true },
+      { email: "adjovi@lawson.tg", name: "Adjovi Lawson", phone: "+228 91 567 89 01", reputation: 72, kycVerified: true },
+      { email: "essossinam@agbo.tg", name: "Essossinam Agbo", phone: "+228 92 678 90 12", reputation: 60, kycVerified: true },
+      { email: "yawa@amevor.tg", name: "Yawa Amevor", phone: "+228 90 789 01 23", reputation: 90, kycVerified: true },
+      { email: "sename@koku.tg", name: "Sename Koku", phone: "+228 91 890 12 34", reputation: 45, kycVerified: false },
+      { email: "kofi@tchassa.tg", name: "Kofi Tchassa", phone: "+228 92 901 23 45", reputation: 55, kycVerified: true },
+      { email: "dede@kodjo.tg", name: "Dédé Kodjo", phone: "+228 90 012 34 56", reputation: 38, kycVerified: false },
+      { email: "ayaba@aho.tg", name: "Ayaba Aho", phone: "+228 91 111 22 33", reputation: 67, kycVerified: true },
     ];
 
     const participants: any[] = [];
@@ -144,11 +144,11 @@ export async function POST() {
       {
         promoteurIdx: 0,
         videoUrl: "https://www.youtube.com/watch?v=demo1",
-        videoTitle: "Recette Thieboudienne Authentique",
+        videoTitle: "Recette Fufu Sauce Arachide Authentique",
         videoPlatform: "YOUTUBE",
         tier: starterTier,
         tasks: ["WATCH", "LIKE", "COMMENT", "SUBSCRIBE"],
-        description: "Découvrez la recette traditionnelle du Thieboudienne, le plat national sénégalais",
+        description: "Découvrez la recette traditionnelle du Fufu à la sauce arachide, un plat emblématique du Togo",
         status: "PUBLISHED",
       },
       {
@@ -158,7 +158,7 @@ export async function POST() {
         videoPlatform: "TIKTOK",
         tier: starterTier,
         tasks: ["WATCH", "LIKE", "SHARE"],
-        description: "Apprenez les techniques de tressage africain modernes",
+        description: "Apprenez les techniques de tressage africain modernes tendance à Lomé",
         status: "PUBLISHED",
       },
       {
@@ -178,27 +178,27 @@ export async function POST() {
         videoPlatform: "YOUTUBE",
         tier: businessTier,
         tasks: ["WATCH", "LIKE", "COMMENT", "SUBSCRIBE"],
-        description: "Comment lever des fonds pour votre startup technologique en Afrique",
+        description: "Comment lever des fonds pour votre startup technologique en Afrique de l'Ouest",
         status: "PENDING_VALIDATION",
       },
       {
         promoteurIdx: 2,
         videoUrl: "https://www.tiktok.com/@demo5",
-        videoTitle: "Danse Sabar Traditionnelle",
+        videoTitle: "Danse Akpala Traditionnelle",
         videoPlatform: "TIKTOK",
         tier: starterTier,
         tasks: ["WATCH", "LIKE", "SHARE"],
-        description: "Les rythmes endiablés du Sabar sénégalais",
+        description: "Les rythmes envoûtants de l'Akpala, danse traditionnelle togolaise",
         status: "DRAFT",
       },
       {
         promoteurIdx: 2,
         videoUrl: "https://www.youtube.com/watch?v=demo6",
-        videoTitle: "Tourisme au Sénégal - Île de Gorée",
+        videoTitle: "Tourisme au Togo - Marché de Lomé",
         videoPlatform: "YOUTUBE",
         tier: proTier,
         tasks: ["WATCH", "LIKE", "COMMENT", "SUBSCRIBE"],
-        description: "Découvrez l'île de Gorée, patrimoine mondial de l'UNESCO",
+        description: "Découvrez le grand marché de Lomé et l'artisanat togolais authentique",
         status: "COMPLETED",
       },
     ];
@@ -448,10 +448,10 @@ export async function POST() {
 
     // ===== 10. Create Notifications =====
     const notifications = [
-      { userId: participants[0].user.id, title: "Mission validée !", message: "Votre mission pour 'Recette Thieboudienne' a été validée. Récompense créditée.", type: "MISSION_VALIDATED" },
+      { userId: participants[0].user.id, title: "Mission validée !", message: "Votre mission pour 'Recette Fufu Sauce Arachide' a été validée. Récompense créditée.", type: "MISSION_VALIDATED" },
       { userId: participants[1].user.id, title: "Mission validée !", message: "Votre mission pour 'Afrobeats Mix 2024' a été validée.", type: "MISSION_VALIDATED" },
       { userId: participants[4].user.id, title: "Mission validée !", message: "Votre mission pour 'Tutoriel Coiffure Africaine' a été validée.", type: "MISSION_VALIDATED" },
-      { userId: promoteurs[0].user.id, title: "Campagne publiée", message: "Votre campagne 'Recette Thieboudienne' a été approuvée et publiée.", type: "CAMPAIGN_APPROVED" },
+      { userId: promoteurs[0].user.id, title: "Campagne publiée", message: "Votre campagne 'Recette Fufu Sauce Arachide' a été approuvée et publiée.", type: "CAMPAIGN_APPROVED" },
       { userId: promoteurs[0].user.id, title: "Campagne publiée", message: "Votre campagne 'Tutoriel Coiffure Africaine' a été approuvée et publiée.", type: "CAMPAIGN_APPROVED" },
       { userId: promoteurs[1].user.id, title: "Campagne en attente", message: "Votre campagne 'Startup Tech Africa' est en attente de validation.", type: "CAMPAIGN_APPROVED" },
       { userId: admin.id, title: "Nouveau retrait", message: "Une nouvelle demande de retrait est en attente de validation.", type: "WITHDRAWAL_ACCEPTED" },

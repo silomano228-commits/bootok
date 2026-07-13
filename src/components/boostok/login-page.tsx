@@ -355,7 +355,7 @@ function SignUpForm() {
           <Input
             id="signup-phone"
             type="tel"
-            placeholder="+221 77 123 45 67"
+            placeholder="+228 90 XX XX XX XX"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             className="h-11"
