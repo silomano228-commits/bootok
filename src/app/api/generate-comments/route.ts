@@ -4,7 +4,7 @@ import ZAI from 'z-ai-web-dev-sdk';
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { videoTitle, videoDescription } = body;
+    const { videoTitle, videoDescription, userName } = body;
 
     if (!videoTitle && !videoDescription) {
       return NextResponse.json(
@@ -15,83 +15,56 @@ export async function POST(req: NextRequest) {
 
     const zai = await ZAI.create();
 
+    // Random seed for uniqueness per participant per mission
+    const seed = Math.random().toString(36).slice(2, 8);
+
     const completion = await zai.chat.completions.create({
       messages: [
         {
           role: 'assistant',
-          content: `Tu es un expert en création de commentaires pour les réseaux sociaux, spécialement TikTok. 
-Tu dois générer 5 commentaires courts, naturels et pertinents en français pour une vidéo TikTok.
-Les commentaires doivent :
-- Être variés (positifs, avec une question, avec un emoji, qui encouragent le créateur)
-- Ressembler à de vrais commentaires de vraies personnes (pas de langage trop formel)
-- Faire entre 10 et 40 mots chacun
-- Être en français
-- Être adaptés au thème/contenu de la vidéo
-- Ne pas être génériques mais pertinents par rapport au sujet
+          content: `Tu es un créateur de commentaires TikTok. Tu dois générer UN SEUL commentaire en français.
+Le commentaire doit :
+- Être naturel, comme écrit par un vrai utilisateur TikTok (pas formel du tout)
+- Faire entre 8 et 35 mots
+- Être pertinent par rapport au thème de la vidéo
+- Parfois inclure de l'humour (50% de chance), sinon être sincèrement positif ou poser une question
+- Utiliser parfois des emojis (mais pas trop, 1-2 max)
+- Ne JAMAIS être générique du type "super vidéo" ou "j'aime bien"
+- Être UNIQUE et ORIGINAL — chaque fois tu dois inventer quelque chose de différent
+- Ressembler à ce qu'un jeune Africain francophone écrirait sur TikTok
 
-Réponds UNIQUEMENT avec un tableau JSON de 5 chaînes de caractères. Pas de texte avant ou après.`
+Réponds UNIQUEMENT avec le texte du commentaire. Pas de guillemets, pas de numéro, pas d'explication. Juste le commentaire.`
         },
         {
           role: 'user',
-          content: `Titre de la vidéo : "${videoTitle || 'Non spécifié'}"
+          content: `Identifiant unique pour varier le style : ${seed}
+Nom du participant : ${userName || 'un utilisateur'}
+Titre de la vidéo : "${videoTitle || 'Non spécifié'}"
 ${videoDescription ? `Description : "${videoDescription}"` : ''}
-${videoTitle ? `Thème détecté : ${videoTitle}` : ''}
 
-Génère 5 commentaires pertinents et naturels pour cette vidéo TikTok.`
+Génère un seul commentaire unique et naturel pour cette vidéo.`
         }
       ],
       thinking: { type: 'disabled' }
     });
 
-    const response = completion.choices[0]?.message?.content;
+    let comment = completion.choices[0]?.message?.content?.trim();
 
-    if (!response) {
+    if (!comment) {
       return NextResponse.json(
-        { error: 'Impossible de générer les suggestions.' },
+        { error: 'Impossible de générer le commentaire.' },
         { status: 500 }
       );
     }
 
-    // Parse the JSON response - try to extract array from the response
-    let comments: string[] = [];
-    try {
-      // Try direct parse first
-      comments = JSON.parse(response);
-    } catch {
-      // Try to extract JSON array from the response text
-      const match = response.match(/\[[\s\S]*\]/);
-      if (match) {
-        try {
-          comments = JSON.parse(match[0]);
-        } catch {
-          // Fallback: split by newlines and clean up
-          comments = response
-            .split('\n')
-            .map((line: string) => line.replace(/^[\d.\s\-)]+/, '').trim())
-            .filter((line: string) => line.length > 5)
-            .slice(0, 5);
-        }
-      } else {
-        // Last fallback: split by newlines
-        comments = response
-          .split('\n')
-          .map((line: string) => line.replace(/^[\d.\s\-)]+/, '').trim())
-          .filter((line: string) => line.length > 5)
-          .slice(0, 5);
-      }
-    }
+    // Clean up: remove quotes if the model wrapped it
+    comment = comment.replace(/^["'`]+|["'`]+$/g, '').trim();
 
-    // Ensure we have strings and limit to 5
-    comments = comments
-      .filter((c: unknown): c is string => typeof c === 'string' && c.trim().length > 0)
-      .map((c: string) => c.trim())
-      .slice(0, 5);
-
-    return NextResponse.json({ comments });
+    return NextResponse.json({ comment });
   } catch (error) {
-    console.error('Generate comments error:', error);
+    console.error('Generate comment error:', error);
     return NextResponse.json(
-      { error: 'Erreur lors de la génération des suggestions.' },
+      { error: 'Erreur lors de la génération du commentaire.' },
       { status: 500 }
     );
   }
