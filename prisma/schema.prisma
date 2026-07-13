@@ -14,6 +14,8 @@ model User {
   phone          String?
   password       String?
   avatar         String?
+  provider       String?          // "CREDENTIALS" | "GOOGLE" | "TIKTOK"
+  providerAccountId String?
   role           String   @default("PARTICIPANT")
   status         String   @default("ACTIVE")
   reputation     Int      @default(50)
@@ -35,6 +37,7 @@ model User {
   @@index([role])
   @@index([status])
   @@index([email])
+  @@index([provider, providerAccountId])
 }
 
 model Wallet {

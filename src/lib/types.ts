@@ -1,6 +1,7 @@
 // ==================== User ====================
 export type UserRole = "ADMIN" | "PROMOTEUR" | "PARTICIPANT";
 export type UserStatus = "ACTIVE" | "SUSPENDED" | "BANNED";
+export type AuthProvider = "CREDENTIALS" | "GOOGLE" | "TIKTOK";
 
 export interface User {
   id: string;
@@ -8,6 +9,8 @@ export interface User {
   name: string;
   phone?: string;
   avatar?: string;
+  provider?: AuthProvider;
+  providerAccountId?: string;
   role: UserRole;
   status: UserStatus;
   reputation: number;
