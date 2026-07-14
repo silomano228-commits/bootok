@@ -28,12 +28,7 @@ const NOTIF_ICONS: Record<NotificationType, React.ReactNode> = {
   REPUTATION_WARNING: <AlertTriangle className="w-4 h-4 text-amber-600" />,
 };
 
-interface NotificationsPanelProps {
-  open: boolean;
-  onClose: () => void;
-}
-
-export default function NotificationsPanel({ open, onClose }: NotificationsPanelProps) {
+function useNotifications(open: boolean) {
   const { user, notifications, setNotifications, markNotificationRead, unreadNotifications } = useAuthStore();
   const [loading, setLoading] = useState(false);
 
@@ -75,15 +70,30 @@ export default function NotificationsPanel({ open, onClose }: NotificationsPanel
   const handleMarkAllRead = async () => {
     if (!user) return;
     try {
-      const res = await fetch(`/api/notifications?userId=${user.id}`);
-      if (res.ok) {
-        const data = await res.json();
-        data.forEach((n: { id: string }) => markNotificationRead(n.id));
-      }
+      await fetch('/api/notifications', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ markAllRead: true, userId: user.id }),
+      });
+      const updated = notifications.map((n) => ({ ...n, read: true }));
+      setNotifications(updated);
     } catch {
       // silent
     }
   };
+
+  return { notifications, unreadNotifications, loading, handleMarkRead, handleMarkAllRead };
+}
+
+/* ========== Desktop: absolute dropdown panel ========== */
+
+interface NotificationsPanelProps {
+  open: boolean;
+  onClose: () => void;
+}
+
+export default function NotificationsPanel({ open, onClose }: NotificationsPanelProps) {
+  const { notifications, unreadNotifications, loading, handleMarkRead, handleMarkAllRead } = useNotifications(open);
 
   if (!open) return null;
 
@@ -107,58 +117,111 @@ export default function NotificationsPanel({ open, onClose }: NotificationsPanel
         )}
       </div>
       <ScrollArea className="max-h-80">
-        {loading ? (
-          <div className="p-4 space-y-3">
-            {[1, 2, 3].map((i) => (
-              <div key={i} className="flex gap-3 animate-pulse">
-                <div className="w-8 h-8 rounded-full bg-muted" />
-                <div className="flex-1 space-y-1.5">
-                  <div className="h-3 bg-muted rounded w-3/4" />
-                  <div className="h-2 bg-muted rounded w-1/2" />
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : notifications.length === 0 ? (
-          <div className="p-8 text-center text-muted-foreground text-sm">
-            Aucune notification
-          </div>
-        ) : (
-          <div className="divide-y">
-            {notifications.map((notif) => (
-              <button
-                key={notif.id}
-                className={`w-full text-left p-4 hover:bg-muted/50 transition-colors flex gap-3 cursor-pointer ${
-                  !notif.read ? 'bg-primary/5' : ''
-                }`}
-                onClick={() => {
-                  if (!notif.read) handleMarkRead(notif.id);
-                }}
-              >
-                <div className="mt-0.5">
-                  {NOTIF_ICONS[notif.type] || <Bell className="w-4 h-4 text-muted-foreground" />}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-start justify-between gap-2">
-                    <p className={`text-sm ${!notif.read ? 'font-semibold' : 'font-medium'}`}>
-                      {notif.title}
-                    </p>
-                    {!notif.read && (
-                      <div className="w-2 h-2 rounded-full bg-primary mt-1.5 shrink-0" />
-                    )}
-                  </div>
-                  <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">
-                    {notif.message}
-                  </p>
-                  <p className="text-xs text-muted-foreground/60 mt-1">
-                    {formatDate(notif.createdAt)}
-                  </p>
-                </div>
-              </button>
-            ))}
-          </div>
-        )}
+        <NotificationList notifications={notifications} loading={loading} onMarkRead={handleMarkRead} />
       </ScrollArea>
+    </div>
+  );
+}
+
+/* ========== Mobile: inline content for Sheet ========== */
+
+export function NotificationsPanelSheet() {
+  const { notifications, unreadNotifications, loading, handleMarkRead, handleMarkAllRead } = useNotifications(true);
+
+  return (
+    <div className="flex flex-col h-full">
+      <div className="flex items-center justify-between p-4 border-b">
+        <div className="flex items-center gap-2">
+          <Bell className="w-5 h-5" />
+          <span className="font-semibold">Notifications</span>
+          {unreadNotifications > 0 && (
+            <Badge variant="default" className="text-xs px-1.5 py-0">
+              {unreadNotifications}
+            </Badge>
+          )}
+        </div>
+        {unreadNotifications > 0 && (
+          <Button variant="ghost" size="sm" className="h-8 text-xs" onClick={handleMarkAllRead}>
+            <CheckCheck className="w-3.5 h-3.5 mr-1" />
+            Tout lire
+          </Button>
+        )}
+      </div>
+      <ScrollArea className="flex-1">
+        <NotificationList notifications={notifications} loading={loading} onMarkRead={handleMarkRead} />
+      </ScrollArea>
+    </div>
+  );
+}
+
+/* ========== Shared notification list ========== */
+
+function NotificationList({
+  notifications,
+  loading,
+  onMarkRead,
+}: {
+  notifications: { id: string; title: string; message: string; read: boolean; type: NotificationType; createdAt: string }[];
+  loading: boolean;
+  onMarkRead: (id: string) => void;
+}) {
+  if (loading) {
+    return (
+      <div className="p-4 space-y-3">
+        {[1, 2, 3].map((i) => (
+          <div key={i} className="flex gap-3 animate-pulse">
+            <div className="w-8 h-8 rounded-full bg-muted" />
+            <div className="flex-1 space-y-1.5">
+              <div className="h-3 bg-muted rounded w-3/4" />
+              <div className="h-2 bg-muted rounded w-1/2" />
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  if (notifications.length === 0) {
+    return (
+      <div className="p-8 text-center text-muted-foreground text-sm">
+        Aucune notification
+      </div>
+    );
+  }
+
+  return (
+    <div className="divide-y">
+      {notifications.map((notif) => (
+        <button
+          key={notif.id}
+          className={`w-full text-left p-4 hover:bg-muted/50 transition-colors flex gap-3 cursor-pointer ${
+            !notif.read ? 'bg-primary/5' : ''
+          }`}
+          onClick={() => {
+            if (!notif.read) onMarkRead(notif.id);
+          }}
+        >
+          <div className="mt-0.5">
+            {NOTIF_ICONS[notif.type] || <Bell className="w-4 h-4 text-muted-foreground" />}
+          </div>
+          <div className="flex-1 min-w-0">
+            <div className="flex items-start justify-between gap-2">
+              <p className={`text-sm ${!notif.read ? 'font-semibold' : 'font-medium'}`}>
+                {notif.title}
+              </p>
+              {!notif.read && (
+                <div className="w-2 h-2 rounded-full bg-primary mt-1.5 shrink-0" />
+              )}
+            </div>
+            <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">
+              {notif.message}
+            </p>
+            <p className="text-xs text-muted-foreground/60 mt-1">
+              {formatDate(notif.createdAt)}
+            </p>
+          </div>
+        </button>
+      ))}
     </div>
   );
 }

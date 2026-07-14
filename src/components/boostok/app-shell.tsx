@@ -33,7 +33,7 @@ import {
   LayoutDashboard,
 } from 'lucide-react';
 import type { UserRole } from '@/lib/types';
-import NotificationsPanel from './shared/notifications-panel';
+import NotificationsPanel, { NotificationsPanelSheet } from './shared/notifications-panel';
 
 const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   LayoutDashboard: ({ className }: { className?: string }) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>,
@@ -219,8 +219,8 @@ export default function AppShell({ children }: AppShellProps) {
               />
             </div>
 
-            {/* Notifications */}
-            <div className="relative notif-wrapper">
+            {/* Notifications - Desktop dropdown */}
+            <div className="relative notif-wrapper hidden lg:block">
               <Button
                 variant="ghost"
                 size="icon"
@@ -236,6 +236,28 @@ export default function AppShell({ children }: AppShellProps) {
               </Button>
               <NotificationsPanel open={notifOpen} onClose={() => setNotifOpen(false)} />
             </div>
+
+            {/* Notifications - Mobile Sheet */}
+            <Sheet open={notifOpen} onOpenChange={setNotifOpen}>
+              <SheetTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-9 w-9 relative lg:hidden"
+                >
+                  <Bell className="w-5 h-5" />
+                  {unreadNotifications > 0 && (
+                    <span className="absolute -top-0.5 -right-0.5 w-5 h-5 bg-destructive text-destructive-foreground rounded-full text-[10px] font-bold flex items-center justify-center">
+                      {unreadNotifications > 9 ? '9+' : unreadNotifications}
+                    </span>
+                  )}
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="right" className="w-full sm:w-96 p-0 bg-card">
+                <SheetTitle className="sr-only">Notifications</SheetTitle>
+                <NotificationsPanelSheet />
+              </SheetContent>
+            </Sheet>
 
             {/* User dropdown */}
             <DropdownMenu>
