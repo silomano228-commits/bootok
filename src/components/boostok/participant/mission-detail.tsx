@@ -239,7 +239,7 @@ export default function MissionDetail({ missionId, onBack, onTrackVideo }: Missi
               </p>
             </div>
             {videoUrl && (
-              <a href={videoUrl} target="_blank" rel="noopener noreferrer">
+              <a href={videoUrl} target="_blank" rel="noopener noreferrer" className="hidden sm:block">
                 <Button variant="outline" size="sm">
                   <ExternalLink className="w-4 h-4 mr-1" /> Ouvrir la vidéo
                 </Button>
@@ -270,27 +270,19 @@ export default function MissionDetail({ missionId, onBack, onTrackVideo }: Missi
               Regarder la vidéo
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-4">
-            {videoUrl && (
-              <div className="flex items-center gap-2 p-3 bg-muted rounded-lg">
-                <ExternalLink className="w-4 h-4 text-muted-foreground shrink-0" />
-                <a href={videoUrl} target="_blank" rel="noopener noreferrer" className="text-sm text-primary hover:underline truncate">{videoUrl}</a>
-              </div>
-            )}
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-sm">
-                {isVideoTracked ? (
-                  <><CheckCircle2 className="w-5 h-5 text-emerald-600" /><span className="text-emerald-700 font-medium">Vidéo regardée (15s minimum)</span></>
-                ) : (
-                  <><Clock className="w-5 h-5 text-amber-500" /><span className="text-muted-foreground">Non encore regardée</span></>
-                )}
-              </div>
-              {!isVideoTracked && !isReadOnly && onTrackVideo && videoUrl && (
-                <Button size="default" className="min-h-[44px]" onClick={() => onTrackVideo(missionId, videoUrl)}>
-                  <Play className="w-4 h-4 mr-1" /> Ouvrir et suivre le visionnage
-                </Button>
+          <CardContent className="space-y-3">
+            <div className="flex items-center gap-2 text-sm">
+              {isVideoTracked ? (
+                <><CheckCircle2 className="w-5 h-5 text-emerald-600" /><span className="text-emerald-700 font-medium">Vidéo regardée (15s minimum)</span></>
+              ) : (
+                <><Clock className="w-5 h-5 text-amber-500" /><span className="text-muted-foreground">Non encore regardée</span></>
               )}
             </div>
+            {!isVideoTracked && !isReadOnly && onTrackVideo && videoUrl && (
+              <Button className="w-full min-h-[48px]" onClick={() => onTrackVideo(missionId, videoUrl)}>
+                <Play className="w-4 h-4 mr-2" /> Ouvrir et suivre le visionnage
+              </Button>
+            )}
           </CardContent>
         </Card>
       )}
