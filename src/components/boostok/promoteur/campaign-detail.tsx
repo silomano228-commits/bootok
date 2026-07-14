@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Progress } from '@/components/ui/progress';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { CAMPAIGN_STATUS_LABELS, TASK_LABELS } from '@/lib/constants';
+import { CAMPAIGN_STATUS_LABELS, TASK_LABELS, getThemeLabel } from '@/lib/constants';
 import { formatCurrency, formatDate, getInitials, getReputationColor } from '@/lib/format';
 import { ArrowLeft, Video, ExternalLink, Users, Calendar, Tag } from 'lucide-react';
 import type { Campaign, ParticipantMission } from '@/lib/types';
@@ -66,7 +66,7 @@ export default function CampaignDetail({ campaignId, onBack }: CampaignDetailPro
                   <h2 className="text-xl font-bold">{campaign.videoTitle || 'Sans titre'}</h2>
                   <div className="flex items-center gap-2 mt-1">
                     <Badge variant={statusInfo.variant}>{statusInfo.label}</Badge>
-                    <span className="text-sm text-muted-foreground">{campaign.videoPlatform}</span>
+                    <span className="text-sm text-muted-foreground">{getThemeLabel(campaign.videoPlatform)}</span>
                   </div>
                 </div>
               </div>

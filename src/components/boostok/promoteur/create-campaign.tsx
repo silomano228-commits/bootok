@@ -10,7 +10,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from '@/components/ui/select';
-import { BUDGET_TIERS, TASK_LABELS, ALL_TASKS, COMMISSION_RATE } from '@/lib/constants';
+import { BUDGET_TIERS, TASK_LABELS, ALL_TASKS, COMMISSION_RATE, VIDEO_THEMES } from '@/lib/constants';
 import { formatCurrency } from '@/lib/format';
 import { useAuthStore } from '@/lib/store';
 import { motion } from 'framer-motion';
@@ -26,7 +26,7 @@ export default function CreateCampaign({ onSuccess }: CreateCampaignProps) {
   const { user, updateWallet } = useAuthStore();
   const [videoUrl, setVideoUrl] = useState('');
   const [videoTitle, setVideoTitle] = useState('');
-  const [videoPlatform, setVideoPlatform] = useState('YOUTUBE');
+  const [videoTheme, setVideoTheme] = useState('');
   const [selectedTier, setSelectedTier] = useState<number | null>(null);
   const [tasks, setTasks] = useState<TaskType[]>(['WATCH', 'LIKE']);
   const [description, setDescription] = useState('');
@@ -41,7 +41,7 @@ export default function CreateCampaign({ onSuccess }: CreateCampaignProps) {
   const commission = tier ? Math.round(tier.amount * COMMISSION_RATE / 100) : 0;
   const balance = user?.wallet?.balanceAvailable || 0;
 
-  const canSubmit = videoUrl.trim() && selectedTier !== null && tasks.length > 0;
+  const canSubmit = videoUrl.trim() && videoTheme && selectedTier !== null && tasks.length > 0;
 
   const handleSubmit = async () => {
     if (!user || !tier || !canSubmit) return;
@@ -54,7 +54,7 @@ export default function CreateCampaign({ onSuccess }: CreateCampaignProps) {
           promoteurId: user.id,
           videoUrl: videoUrl.trim(),
           videoTitle: videoTitle.trim() || undefined,
-          videoPlatform,
+          videoPlatform: videoTheme,
           budgetTierId: String(selectedTier),
           tasks,
           description: description.trim() || undefined,
@@ -96,14 +96,15 @@ export default function CreateCampaign({ onSuccess }: CreateCampaignProps) {
               <Input value={videoTitle} onChange={(e) => setVideoTitle(e.target.value)} placeholder="Ma vidéo promotionnelle" />
             </div>
             <div className="space-y-2">
-              <Label>Plateforme</Label>
-              <Select value={videoPlatform} onValueChange={setVideoPlatform}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+              <Label>Thème de la vidéo *</Label>
+              <Select value={videoTheme} onValueChange={setVideoTheme}>
+                <SelectTrigger><SelectValue placeholder="Choisir un thème" /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="YOUTUBE">YouTube</SelectItem>
-                  <SelectItem value="TIKTOK">TikTok</SelectItem>
-                  <SelectItem value="INSTAGRAM">Instagram</SelectItem>
-                  <SelectItem value="FACEBOOK">Facebook</SelectItem>
+                  {VIDEO_THEMES.map((t) => (
+                    <SelectItem key={t.value} value={t.value}>
+                      {t.emoji} {t.label}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>

@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Separator } from '@/components/ui/separator';
-import { TASK_LABELS } from '@/lib/constants';
+import { TASK_LABELS, getThemeLabel } from '@/lib/constants';
 import { formatCurrency } from '@/lib/format';
 import { useAuthStore } from '@/lib/store';
 import {
@@ -102,15 +102,16 @@ export default function MissionDetail({ missionId, onBack, onTrackVideo }: Missi
   const isVideoTracked = tasksCompleted['WATCH'] === true;
   const videoTitle = pm?.mission?.campaign?.videoTitle || '';
   const videoDescription = pm?.mission?.campaign?.description || '';
+  const videoTheme = pm?.mission?.campaign?.videoPlatform || '';
 
   // Auto-generate comment when mission loads (has COMMENT task, not read-only, no existing comment)
   useEffect(() => {
-    if (!loading && needsComment && !isReadOnly && !aiComment && (videoTitle || videoDescription)) {
+    if (!loading && needsComment && !isReadOnly && !aiComment && videoTheme) {
       setGeneratingComment(true);
       fetch('/api/generate-comments', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ videoTitle, videoDescription, userName: user?.name }),
+        body: JSON.stringify({ videoTitle, videoDescription, videoTheme, userName: user?.name }),
       })
         .then((res) => res.ok ? res.json() : null)
         .then((data) => {
@@ -122,7 +123,7 @@ export default function MissionDetail({ missionId, onBack, onTrackVideo }: Missi
         .catch(() => { /* silent */ })
         .finally(() => setGeneratingComment(false));
     }
-  }, [loading, needsComment, isReadOnly, aiComment, videoTitle, videoDescription, user?.name]);
+  }, [loading, needsComment, isReadOnly, aiComment, videoTheme, videoTitle, videoDescription, user?.name]);
 
   const toggleTask = async (task: TaskType) => {
     if (isReadOnly || !user) return;
@@ -235,7 +236,7 @@ export default function MissionDetail({ missionId, onBack, onTrackVideo }: Missi
                 {pm.mission?.campaign?.videoTitle || 'Mission'}
               </h2>
               <p className="text-sm text-muted-foreground mt-1">
-                {pm.mission?.campaign?.videoPlatform} • Récompense: <span className="text-primary font-semibold">{formatCurrency(pm.mission?.reward || 0)}</span>
+                {getThemeLabel(pm.mission?.campaign?.videoPlatform)} • Récompense: <span className="text-primary font-semibold">{formatCurrency(pm.mission?.reward || 0)}</span>
               </p>
             </div>
             {videoUrl && (

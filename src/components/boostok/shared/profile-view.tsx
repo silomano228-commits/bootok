@@ -8,7 +8,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Progress } from '@/components/ui/progress';
 import { Separator } from '@/components/ui/separator';
-import { LEVELS, getLevelInfo, ROLE_LABELS } from '@/lib/constants';
+import { LEVELS, getLevelInfo, ROLE_LABELS, getThemeLabel } from '@/lib/constants';
 import { formatCurrency, formatDate, getInitials, getReputationColor } from '@/lib/format';
 import { useAuthStore } from '@/lib/store';
 import {
@@ -272,7 +272,7 @@ export default function ProfileView({ userId, onBack }: ProfileViewProps) {
                       {campaign.videoTitle || 'Campagne sans titre'}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      {formatDate(campaign.createdAt)} • {campaign.videoPlatform}
+                      {formatDate(campaign.createdAt)} • {getThemeLabel(campaign.videoPlatform)}
                     </p>
                   </div>
                   <div className="text-right shrink-0">

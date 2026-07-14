@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Progress } from '@/components/ui/progress';
-import { CAMPAIGN_STATUS_LABELS } from '@/lib/constants';
+import { CAMPAIGN_STATUS_LABELS, getThemeLabel } from '@/lib/constants';
 import { formatCurrency, formatDate } from '@/lib/format';
 import { Eye, CheckCircle2, XCircle, PauseCircle, Users } from 'lucide-react';
 import type { Campaign, CampaignStatus } from '@/lib/types';
@@ -100,7 +100,7 @@ export default function CampaignManagement({ onSelectCampaign }: CampaignManagem
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <h3 className="font-semibold text-sm truncate">{c.videoTitle || 'Campagne sans titre'}</h3>
-                      <p className="text-xs text-muted-foreground mt-0.5">{c.videoPlatform || 'Plateforme inconnue'}</p>
+                      <p className="text-xs text-muted-foreground mt-0.5">{getThemeLabel(c.videoPlatform)}</p>
                     </div>
                     <Badge variant={statusInfo.variant} className="shrink-0 text-[10px]">
                       {statusInfo.label}

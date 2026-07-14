@@ -5,7 +5,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
-import { TASK_LABELS } from '@/lib/constants';
+import { TASK_LABELS, getThemeLabel } from '@/lib/constants';
 import { formatCurrency } from '@/lib/format';
 import { useAuthStore } from '@/lib/store';
 import { Video, Users, Gift, CheckCircle2, Loader2, Check } from 'lucide-react';
@@ -127,7 +127,7 @@ export default function AvailableMissions({ onAcceptMission }: AvailableMissions
                     {m.campaign?.videoTitle || 'Mission vidéo'}
                   </h3>
                   <p className="text-xs text-muted-foreground">
-                    {m.campaign?.videoPlatform || 'Plateforme'}
+                    {getThemeLabel(m.campaign?.videoPlatform)}
                   </p>
                 </div>
               </div>
