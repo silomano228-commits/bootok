@@ -1,6 +1,70 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 
+export async function DELETE(request: NextRequest) {
+  try {
+    const body = await request.json();
+    const { id, adminId } = body;
+
+    if (!id) {
+      return NextResponse.json({ error: "ID utilisateur requis" }, { status: 400 });
+    }
+
+    if (!adminId) {
+      return NextResponse.json({ error: "ID admin requis" }, { status: 400 });
+    }
+
+    // Verify the requester is an admin
+    const admin = await db.user.findUnique({ where: { id: adminId } });
+    if (!admin || admin.role !== "ADMIN") {
+      return NextResponse.json({ error: "Accès non autorisé" }, { status: 403 });
+    }
+
+    // Prevent self-deletion
+    if (id === adminId) {
+      return NextResponse.json({ error: "Vous ne pouvez pas supprimer votre propre compte" }, { status: 400 });
+    }
+
+    // Check target user exists
+    const targetUser = await db.user.findUnique({
+      where: { id },
+      include: { wallet: true, campaigns: true, participantMissions: true },
+    });
+
+    if (!targetUser) {
+      return NextResponse.json({ error: "Utilisateur non trouvé" }, { status: 404 });
+    }
+
+    // Prevent deleting other admins
+    if (targetUser.role === "ADMIN") {
+      return NextResponse.json({ error: "Vous ne pouvez pas supprimer un administrateur" }, { status: 400 });
+    }
+
+    // Delete the user (cascade handles all related records)
+    await db.user.delete({ where: { id } });
+
+    // Create audit log (with nullified userId since user is deleted)
+    await db.auditLog.create({
+      data: {
+        userId: adminId,
+        action: "USER_DELETE",
+        details: JSON.stringify({
+          deletedUserId: id,
+          deletedUserName: targetUser.name,
+          deletedUserRole: targetUser.role,
+        }),
+      },
+    });
+
+    return NextResponse.json({ success: true, message: `Utilisateur ${targetUser.name} supprimé avec succès` });
+  } catch (error: any) {
+    if (error.code === "P2025") {
+      return NextResponse.json({ error: "Utilisateur non trouvé" }, { status: 404 });
+    }
+    return NextResponse.json({ error: error.message }, { status: 500 });
+  }
+}
+
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);

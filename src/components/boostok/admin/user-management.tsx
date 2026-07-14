@@ -11,21 +11,24 @@ import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table';
 import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { Search, MoreHorizontal, ShieldCheck, Ban, PauseCircle, RotateCcw } from 'lucide-react';
-import { getInitials, getReputationColor, formatDate } from '@/lib/format';
+import { Search, MoreHorizontal, ShieldCheck, Ban, PauseCircle, RotateCcw, Trash2, AlertTriangle } from 'lucide-react';
+import { getInitials, getReputationColor } from '@/lib/format';
 import { ROLE_LABELS } from '@/lib/constants';
+import { useAuthStore } from '@/lib/store';
 import type { User, UserRole, UserStatus } from '@/lib/types';
 import { toast } from 'sonner';
 
 export default function UserManagement() {
+  const { user: currentUser } = useAuthStore();
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
+  const [deleting, setDeleting] = useState(false);
   const [search, setSearch] = useState('');
   const [roleFilter, setRoleFilter] = useState<'ALL' | UserRole>('ALL');
   const [confirmAction, setConfirmAction] = useState<{ user: User; action: string } | null>(null);
@@ -50,6 +53,36 @@ export default function UserManagement() {
   const handleAction = async () => {
     if (!confirmAction) return;
     const { user: targetUser, action } = confirmAction;
+
+    // Handle delete action separately
+    if (action === 'DELETE') {
+      if (!currentUser?.id) {
+        toast.error('Erreur d\'authentification');
+        setConfirmAction(null);
+        return;
+      }
+      setDeleting(true);
+      try {
+        const res = await fetch(`/api/users`, {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: targetUser.id, adminId: currentUser.id }),
+        });
+        if (res.ok) {
+          toast.success(`${targetUser.name} a été supprimé avec succès`);
+          fetchUsers();
+        } else {
+          const data = await res.json().catch(() => ({}));
+          toast.error(data.error || 'Erreur lors de la suppression');
+        }
+      } catch {
+        toast.error('Erreur réseau');
+      }
+      setDeleting(false);
+      setConfirmAction(null);
+      return;
+    }
+
     const body: Record<string, unknown> = {};
     if (action === 'SUSPENDED' || action === 'BANNED' || action === 'ACTIVE') body.status = action;
     if (action === 'kyc') body.kycVerified = true;
@@ -83,6 +116,8 @@ export default function UserManagement() {
   const statusLabels: Record<UserStatus, string> = {
     ACTIVE: 'Actif', SUSPENDED: 'Suspendu', BANNED: 'Banni',
   };
+
+  const isDeleteAction = confirmAction?.action === 'DELETE';
 
   return (
     <div className="space-y-4">
@@ -188,6 +223,14 @@ export default function UserManagement() {
                               <ShieldCheck className="w-4 h-4 mr-2 text-emerald-600" /> Vérifier KYC
                             </DropdownMenuItem>
                           )}
+                          {u.role !== 'ADMIN' && (
+                            <>
+                              <DropdownMenuSeparator />
+                              <DropdownMenuItem className="cursor-pointer text-rose-600 focus:text-rose-600 focus:bg-rose-50" onClick={() => setConfirmAction({ user: u, action: 'DELETE' })}>
+                                <Trash2 className="w-4 h-4 mr-2" /> Supprimer
+                              </DropdownMenuItem>
+                            </>
+                          )}
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </TableCell>
@@ -203,13 +246,27 @@ export default function UserManagement() {
       <AlertDialog open={!!confirmAction} onOpenChange={(open) => !open && setConfirmAction(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>
-              {confirmAction?.action === 'kyc' ? 'Vérifier le KYC' :
+            {isDeleteAction && (
+              <div className="flex items-center justify-center w-12 h-12 rounded-full bg-rose-100 mx-auto mb-2">
+                <AlertTriangle className="w-6 h-6 text-rose-600" />
+              </div>
+            )}
+            <AlertDialogTitle className={isDeleteAction ? 'text-center' : ''}>
+              {confirmAction?.action === 'DELETE' ? 'Supprimer l\'utilisateur' :
+               confirmAction?.action === 'kyc' ? 'Vérifier le KYC' :
                confirmAction?.action === 'SUSPENDED' ? 'Suspendre l\'utilisateur' :
                confirmAction?.action === 'BANNED' ? 'Bannir l\'utilisateur' : 'Réactiver l\'utilisateur'}
             </AlertDialogTitle>
-            <AlertDialogDescription>
-              {confirmAction?.action === 'kyc'
+            <AlertDialogDescription className={isDeleteAction ? 'text-center' : ''}>
+              {confirmAction?.action === 'DELETE'
+                ? <>
+                    <span className="font-semibold">{confirmAction?.user.name}</span> ({confirmAction?.user.email}) sera définitivement supprimé.
+                    <br /><br />
+                    <span className="text-rose-600 font-medium">Toutes ses données seront perdues :</span> portefeuille, missions, campagnes, transactions et historique.
+                    <br /><br />
+                    Cette action est <span className="font-semibold">irréversible</span>.
+                  </>
+                : confirmAction?.action === 'kyc'
                 ? `Voulez-vous vérifier le KYC de ${confirmAction?.user.name} ?`
                 : confirmAction?.action === 'ACTIVE'
                 ? `Voulez-vous réactiver ${confirmAction?.user.name} ?`
@@ -217,8 +274,14 @@ export default function UserManagement() {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Annuler</AlertDialogCancel>
-            <AlertDialogAction onClick={handleAction}>Confirmer</AlertDialogAction>
+            <AlertDialogCancel disabled={deleting}>Annuler</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleAction}
+              disabled={deleting}
+              className={isDeleteAction ? 'bg-rose-600 hover:bg-rose-700 focus:ring-rose-600' : ''}
+            >
+              {deleting ? 'Suppression...' : isDeleteAction ? 'Supprimer définitivement' : 'Confirmer'}
+            </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

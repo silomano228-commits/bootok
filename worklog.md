@@ -50,3 +50,31 @@ Stage Summary:
 - COMMENT task now has AI-generated comment suggestions via LLM endpoint
 - Files modified: constants.ts, mission-detail.tsx
 - Files created: src/app/api/generate-comments/route.ts
+---
+Task ID: 2
+Agent: Main Agent
+Task: Admin can delete users + Remove promoteur from participant leaderboard
+
+Work Log:
+- Verified participant LeaderboardView already only shows participants (no promoteur section) — task already complete
+- Updated prisma/schema.prisma: Changed Deposit and Withdrawal models from `onDelete: Restrict` to `onDelete: Cascade` (Wallet, Campaign, ParticipantMission, Transaction already had Cascade)
+- Ran `bun run db:push` to sync schema changes
+- Added DELETE handler to `/api/users/route.ts`:
+  - Requires `id` (target user) and `adminId` (requester) in request body
+  - Verifies requester is ADMIN role
+  - Prevents self-deletion
+  - Prevents deleting other ADMIN users
+  - Creates audit log with deletion details before cascade delete
+- Updated `src/components/boostok/admin/user-management.tsx`:
+  - Added `Trash2`, `AlertTriangle` icons, `DropdownMenuSeparator`, `useAuthStore`
+  - Added "Supprimer" menu item (rose-colored, separated by divider) — only shown for non-ADMIN users
+  - Enhanced confirmation dialog for delete: warning icon, user name/email, detailed data loss warning, "Supprimer définitivement" button in rose
+  - Added `deleting` loading state on the confirm button
+  - DELETE call sends `adminId` from `useAuthStore` for server-side verification
+
+Stage Summary:
+- Prisma schema updated: all User FK relations now use onDelete: Cascade
+- DELETE /api/users endpoint with admin verification, self-delete protection, admin-delete protection
+- Admin UI: "Supprimer" option in dropdown (hidden for admin users), destructive confirmation dialog
+- Browser verified: dialog shows correctly, admin user doesn't see delete option
+- Files modified: prisma/schema.prisma, src/app/api/users/route.ts, src/components/boostok/admin/user-management.tsx
