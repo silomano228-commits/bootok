@@ -286,7 +286,7 @@ export default function MissionDetail({ missionId, onBack, onTrackVideo }: Missi
                 )}
               </div>
               {!isVideoTracked && !isReadOnly && onTrackVideo && videoUrl && (
-                <Button size="sm" onClick={() => onTrackVideo(missionId, videoUrl)}>
+                <Button size="default" className="min-h-[44px]" onClick={() => onTrackVideo(missionId, videoUrl)}>
                   <Play className="w-4 h-4 mr-1" /> Ouvrir et suivre le visionnage
                 </Button>
               )}

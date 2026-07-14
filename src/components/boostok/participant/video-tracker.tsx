@@ -23,21 +23,28 @@ export default function VideoTracker({ missionId, videoUrl, onBack }: VideoTrack
   const startTimeRef = useRef<number | null>(null);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
+  const getElapsed = useCallback(() => {
+    if (startTimeRef.current === null) return 0;
+    return Math.floor((Date.now() - startTimeRef.current) / 1000);
+  }, []);
+
+  const updateTimer = useCallback(() => {
+    const elapsed = getElapsed();
+    setSeconds(elapsed);
+    if (elapsed >= REQUIRED_SECONDS) {
+      setCompleted(true);
+      if (timerRef.current) {
+        clearInterval(timerRef.current);
+        timerRef.current = null;
+      }
+    }
+  }, [getElapsed]);
+
   const startTimer = useCallback(() => {
     if (startTimeRef.current !== null) return;
     startTimeRef.current = Date.now();
-    timerRef.current = setInterval(() => {
-      const elapsed = Math.floor((Date.now() - (startTimeRef.current as number)) / 1000);
-      setSeconds(elapsed);
-      if (elapsed >= REQUIRED_SECONDS) {
-        setCompleted(true);
-        if (timerRef.current) {
-          clearInterval(timerRef.current);
-          timerRef.current = null;
-        }
-      }
-    }, 200);
-  }, []);
+    timerRef.current = setInterval(updateTimer, 200);
+  }, [updateTimer]);
 
   // Auto-start timer on mount
   useEffect(() => {
@@ -46,6 +53,45 @@ export default function VideoTracker({ missionId, videoUrl, onBack }: VideoTrack
       if (timerRef.current) clearInterval(timerRef.current);
     };
   }, [startTimer]);
+
+  // Recalculate when user comes back to the tab (mobile fix)
+  useEffect(() => {
+    const handleVisibility = () => {
+      if (!document.hidden && startTimeRef.current !== null) {
+        // Immediately recalculate elapsed time when tab becomes visible
+        const elapsed = getElapsed();
+        setSeconds(elapsed);
+        if (elapsed >= REQUIRED_SECONDS && !completed) {
+          setCompleted(true);
+          if (timerRef.current) {
+            clearInterval(timerRef.current);
+            timerRef.current = null;
+          }
+        }
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => document.removeEventListener('visibilitychange', handleVisibility);
+  }, [getElapsed, completed]);
+
+  // Also handle window focus (some mobile browsers use this instead)
+  useEffect(() => {
+    const handleFocus = () => {
+      if (startTimeRef.current !== null) {
+        const elapsed = getElapsed();
+        setSeconds(elapsed);
+        if (elapsed >= REQUIRED_SECONDS && !completed) {
+          setCompleted(true);
+          if (timerRef.current) {
+            clearInterval(timerRef.current);
+            timerRef.current = null;
+          }
+        }
+      }
+    };
+    window.addEventListener('focus', handleFocus);
+    return () => window.removeEventListener('focus', handleFocus);
+  }, [getElapsed, completed]);
 
   const progress = Math.min(100, (seconds / REQUIRED_SECONDS) * 100);
   const circumference = 2 * Math.PI * 54;
@@ -62,6 +108,11 @@ export default function VideoTracker({ missionId, videoUrl, onBack }: VideoTrack
     ? 'Instagram'
     : 'Vidéo';
 
+  const handleOpenVideo = () => {
+    // Use window.open — works well on both mobile and desktop
+    window.open(videoUrl, '_blank', 'noopener,noreferrer');
+  };
+
   const handleConfirm = async () => {
     if (!completed || !user || submitting) return;
     setSubmitting(true);
@@ -72,7 +123,7 @@ export default function VideoTracker({ missionId, videoUrl, onBack }: VideoTrack
         body: JSON.stringify({
           missionId,
           userId: user.id,
-          duration: seconds,
+          duration: getElapsed(),
         }),
       });
       if (res.ok) {
@@ -80,7 +131,7 @@ export default function VideoTracker({ missionId, videoUrl, onBack }: VideoTrack
         onBack();
       } else {
         const data = await res.json().catch(() => ({}));
-        toast.error(data.error || 'Erreur lors de l\'enregistrement');
+        toast.error(data.error || "Erreur lors de l'enregistrement");
       }
     } catch {
       toast.error('Erreur réseau');
@@ -98,9 +149,9 @@ export default function VideoTracker({ missionId, videoUrl, onBack }: VideoTrack
 
       {/* Circular timer */}
       <Card className="overflow-hidden">
-        <CardContent className="p-8 flex flex-col items-center">
+        <CardContent className="p-6 sm:p-8 flex flex-col items-center">
           {/* SVG circular progress */}
-          <div className="relative w-36 h-36 mb-6">
+          <div className="relative w-32 h-32 sm:w-36 sm:h-36 mb-4 sm:mb-6">
             <svg className="w-full h-full -rotate-90" viewBox="0 0 120 120">
               {/* Background circle */}
               <circle
@@ -131,14 +182,14 @@ export default function VideoTracker({ missionId, videoUrl, onBack }: VideoTrack
             {/* Center content */}
             <div className="absolute inset-0 flex flex-col items-center justify-center">
               {completed ? (
-                <CheckCircle2 className="w-10 h-10 text-emerald-500" />
+                <CheckCircle2 className="w-8 h-8 sm:w-10 sm:h-10 text-emerald-500" />
               ) : (
                 <>
-                  <Clock className="w-5 h-5 text-muted-foreground mb-1" />
-                  <span className="text-3xl font-bold tabular-nums">
+                  <Clock className="w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground mb-1" />
+                  <span className="text-2xl sm:text-3xl font-bold tabular-nums">
                     {displaySeconds}s
                   </span>
-                  <span className="text-xs text-muted-foreground">
+                  <span className="text-[10px] sm:text-xs text-muted-foreground">
                     / {REQUIRED_SECONDS}s
                   </span>
                 </>
@@ -179,26 +230,24 @@ export default function VideoTracker({ missionId, videoUrl, onBack }: VideoTrack
 
       {/* Video info + open button */}
       <Card>
-        <CardContent className="p-5 space-y-4">
+        <CardContent className="p-4 sm:p-5 space-y-4">
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <Eye className="w-4 h-4" />
             <span>Plateforme : <span className="font-medium text-foreground">{platform}</span></span>
           </div>
 
-          <a
-            href={videoUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="block"
+          <Button
+            size="lg"
+            className="w-full min-h-[48px]"
+            variant="outline"
+            onClick={handleOpenVideo}
           >
-            <Button size="lg" className="w-full" variant="outline">
-              <ExternalLink className="w-5 h-5 mr-2" />
-              Ouvrir la vidéo {platform}
-            </Button>
-          </a>
+            <ExternalLink className="w-5 h-5 mr-2" />
+            Ouvrir la vidéo {platform}
+          </Button>
 
-          <p className="text-[11px] text-muted-foreground text-center">
-            La vidéo s&apos;ouvrira dans un nouvel onglet. Le minuteur continue de tourner sur cette page.
+          <p className="text-[11px] text-muted-foreground text-center leading-relaxed">
+            La vidéo s&apos;ouvrira dans un nouvel onglet. Regardez-la puis revenez ici — le minuteur continue en arrière-plan.
           </p>
         </CardContent>
       </Card>
@@ -206,7 +255,7 @@ export default function VideoTracker({ missionId, videoUrl, onBack }: VideoTrack
       {/* Confirm button */}
       <Button
         size="lg"
-        className="w-full"
+        className="w-full min-h-[48px]"
         disabled={!completed || submitting}
         onClick={handleConfirm}
       >
