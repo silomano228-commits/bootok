@@ -306,6 +306,7 @@ export default function MissionDetail({ missionId, onBack, onTrackVideo }: Missi
             const taskInfo = TASK_LABELS[task];
 
             if (task === 'WATCH') return null;
+            if (!taskInfo) return null;
 
             return (
               <div key={task} className="space-y-2">
