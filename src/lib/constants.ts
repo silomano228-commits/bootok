@@ -12,11 +12,6 @@ export const VIDEO_THEMES = [
   { value: "EDUCATION", label: "Education & Conseils", emoji: "📚" },
   { value: "VOYAGE", label: "Voyage & Découverte", emoji: "✈️" },
   { value: "GAMING", label: "Gaming & Jeux vidéo", emoji: "🎮" },
-  { value: "BUSINESS", label: "Business & Entrepreneuriat", emoji: "💼" },
-  { value: "SANTE", label: "Santé & Bien-être", emoji: "🌿" },
-  { value: "CULTURE", label: "Culture & Tradition", emoji: "🥁" },
-  { value: "ACTUALITE", label: "Actualité & Info", emoji: "📰" },
-  { value: "AUTRE", label: "Autre", emoji: "🎬" },
 ] as const;
 
 export function getThemeLabel(value?: string | null): string {
