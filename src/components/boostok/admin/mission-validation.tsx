@@ -11,8 +11,9 @@ import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter,
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
-import { CheckCircle2, XCircle, Brain, Loader2 } from 'lucide-react';
+import { CheckCircle2, XCircle, Brain, Loader2, AlertTriangle } from 'lucide-react';
 import { getInitials, formatDate, formatCurrency, getReputationColor } from '@/lib/format';
+import { getThemeLabel } from '@/lib/constants';
 import type { ParticipantMission } from '@/lib/types';
 import { toast } from 'sonner';
 
@@ -21,7 +22,8 @@ export default function MissionValidation() {
   const [loading, setLoading] = useState(true);
   const [refuseDialog, setRefuseDialog] = useState<string | null>(null);
   const [refuseReason, setRefuseReason] = useState('');
-  const [scoring, setScoring] = useState<string | null>(null);
+  const [scoring, setScoring] = useState<Record<string, boolean>>({});
+  const [scores, setScores] = useState<Record<string, { score: number; decision: string; reasons: string[]; moderationStatus: string }>>({});
 
   const fetchMissions = useCallback(async () => {
     setLoading(true);
@@ -29,7 +31,8 @@ export default function MissionValidation() {
       const res = await fetch('/api/participant-missions?status=COMPLETED');
       if (res.ok) {
         const data = await res.json();
-        setMissions(Array.isArray(data) ? data : []);
+        const missionsList = Array.isArray(data) ? data : (data.data || []);
+        setMissions(missionsList);
       }
     } catch { /* silent */ }
     finally { setLoading(false); }
@@ -60,21 +63,69 @@ export default function MissionValidation() {
     setRefuseReason('');
   };
 
-  const handleAIScore = async (id: string, commentText?: string) => {
-    if (!commentText?.trim()) { toast.error('Pas de commentaire à analyser'); return; }
-    setScoring(id);
+  const handleAIScore = async (pm: ParticipantMission) => {
+    if (!pm.commentText?.trim()) { toast.error('Pas de commentaire à analyser'); return; }
+    setScoring((prev) => ({ ...prev, [pm.id]: true }));
+
     try {
+      // Get the video theme from the campaign
+      const videoTheme = pm.mission?.campaign?.videoPlatform || '';
+      const themeLabel = getThemeLabel(videoTheme);
+
       const res = await fetch('/api/comments/score', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ commentText, videoTheme: 'promotion' }),
+        body: JSON.stringify({
+          commentText: pm.commentText,
+          videoTheme: themeLabel,
+          commentId: pm.comments?.[0]?.id || null,
+        }),
       });
+
       if (res.ok) {
         const data = await res.json();
-        toast.success(`Score IA: ${data.score}/100 — ${data.decision}`);
+        setScores((prev) => ({
+          ...prev,
+          [pm.id]: {
+            score: data.score,
+            decision: data.decision,
+            reasons: data.reasons,
+            moderationStatus: data.moderationStatus,
+          },
+        }));
+        toast.success(`Score IA: ${data.score}/100 — ${data.decision === 'valider' ? 'À valider' : data.decision === 'refuser' ? 'À refuser' : 'Vérification manuelle'}`);
+        // Refresh to get updated comment data
+        fetchMissions();
       }
-    } catch { toast.error('Erreur'); }
-    finally { setScoring(null); }
+    } catch { toast.error('Erreur lors de l\'analyse IA'); }
+    finally { setScoring((prev) => ({ ...prev, [pm.id]: false })); }
+  };
+
+  const handleAutoScoreAll = async () => {
+    const withComments = missions.filter((m) => m.commentText?.trim());
+    if (withComments.length === 0) { toast.error('Aucune mission avec commentaire'); return; }
+
+    setScoring((prev) => {
+      const next = { ...prev };
+      withComments.forEach((m) => { next[m.id] = true; });
+      return next;
+    });
+
+    for (const pm of withComments) {
+      await handleAIScore(pm);
+    }
+  };
+
+  const getScoreColor = (score: number) => {
+    if (score >= 80) return 'text-emerald-700 bg-emerald-100 border-emerald-200';
+    if (score >= 50) return 'text-amber-700 bg-amber-100 border-amber-200';
+    return 'text-rose-700 bg-rose-100 border-rose-200';
+  };
+
+  const getDecisionLabel = (decision: string) => {
+    if (decision === 'valider') return 'Approuvé par IA';
+    if (decision === 'refuser') return 'Refusé par IA';
+    return 'Vérification manuelle';
   };
 
   if (loading) {
@@ -87,10 +138,31 @@ export default function MissionValidation() {
 
   return (
     <div className="space-y-4">
+      {/* Header with batch action */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-lg font-bold">Missions en attente</h2>
+          <p className="text-sm text-muted-foreground">{missions.length} mission(s) à valider</p>
+        </div>
+        {missions.some((m) => m.commentText?.trim()) && (
+          <Button variant="outline" size="sm" onClick={handleAutoScoreAll} disabled={Object.values(scoring).some(Boolean)}>
+            <Brain className="w-4 h-4 mr-1.5" />
+            Analyser tous les commentaires
+          </Button>
+        )}
+      </div>
+
       {missions.map((pm) => {
         const comment = pm.comments?.[0];
+        const cachedScore = scores[pm.id];
+        const displayScore = comment?.score || cachedScore?.score;
+        const displayDecision = cachedScore?.decision;
+        const displayReasons = cachedScore?.reasons;
+        const displayModStatus = cachedScore?.moderationStatus || comment?.moderationStatus;
+        const isScoring = scoring[pm.id];
+
         return (
-          <Card key={pm.id}>
+          <Card key={pm.id} className={displayScore !== undefined && displayScore !== null ? '' : ''}>
             <CardContent className="p-4">
               <div className="flex flex-col sm:flex-row sm:items-start gap-4">
                 <Avatar className="h-10 w-10 shrink-0">
@@ -101,9 +173,9 @@ export default function MissionValidation() {
                     <span className="font-semibold text-sm">{pm.user?.name || 'Anonyme'}</span>
                     <span className="text-xs text-muted-foreground">•</span>
                     <span className="text-xs text-muted-foreground">{pm.mission?.campaign?.videoTitle || 'Mission'}</span>
-                    {comment?.score !== undefined && (
-                      <Badge variant="outline" className={`text-xs font-bold ${getReputationColor(comment.score)}`}>
-                        Score IA: {comment.score}
+                    {pm.mission?.campaign?.videoPlatform && (
+                      <Badge variant="outline" className="text-[10px]">
+                        {getThemeLabel(pm.mission.campaign.videoPlatform)}
                       </Badge>
                     )}
                   </div>
@@ -122,9 +194,40 @@ export default function MissionValidation() {
                     <div className="bg-muted rounded-lg p-3 text-sm">
                       <p className="font-medium text-xs text-muted-foreground mb-1">Commentaire du participant :</p>
                       <p className="italic">&ldquo;{pm.commentText}&rdquo;</p>
-                      {comment?.justification && (
-                        <p className="text-xs text-muted-foreground mt-1">IA: {comment.justification}</p>
+                    </div>
+                  )}
+
+                  {/* AI Score Display */}
+                  {displayScore !== undefined && displayScore !== null && (
+                    <div className={`rounded-lg border p-3 ${getScoreColor(displayScore)}`}>
+                      <div className="flex items-center gap-2 mb-1.5">
+                        <Brain className="w-4 h-4" />
+                        <span className="font-bold text-sm">Score IA : {displayScore}/100</span>
+                        {displayModStatus && (
+                          <Badge variant="outline" className="text-[10px] ml-auto">
+                            {displayModStatus === 'APPROVED' ? 'Approuvé' : displayModStatus === 'FLAGGED' ? 'Signalé' : displayModStatus === 'REJECTED' ? 'Rejeté' : 'En attente'}
+                          </Badge>
+                        )}
+                      </div>
+                      {displayDecision && (
+                        <p className="text-xs font-medium mb-1">{getDecisionLabel(displayDecision)}</p>
                       )}
+                      {displayReasons && displayReasons.length > 0 && (
+                        <ul className="text-xs space-y-0.5 opacity-80">
+                          {displayReasons.map((r, i) => <li key={i}>• {r}</li>)}
+                        </ul>
+                      )}
+                      {comment?.justification && !displayReasons && (
+                        <p className="text-xs opacity-80">IA: {comment.justification}</p>
+                      )}
+                    </div>
+                  )}
+
+                  {/* AI Warning for low scores */}
+                  {displayScore !== undefined && displayScore < 50 && (
+                    <div className="flex items-center gap-2 text-rose-600 text-xs">
+                      <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                      <span>Le commentaire a un score faible. Vérifiez manuellement avant de valider.</span>
                     </div>
                   )}
 
@@ -143,9 +246,9 @@ export default function MissionValidation() {
                       <XCircle className="w-4 h-4 mr-1" /> Refuser
                     </Button>
                     {pm.commentText && (
-                      <Button variant="outline" size="sm" className="h-8" disabled={scoring === pm.id} onClick={() => handleAIScore(pm.id, pm.commentText)}>
-                        {scoring === pm.id ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <Brain className="w-4 h-4 mr-1" />}
-                        Analyser avec l&apos;IA
+                      <Button variant="outline" size="sm" className="h-8" disabled={isScoring} onClick={() => handleAIScore(pm)}>
+                        {isScoring ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <Brain className="w-4 h-4 mr-1" />}
+                        {displayScore !== undefined ? 'Re-analyser' : 'Analyser avec l\'IA'}
                       </Button>
                     )}
                   </div>

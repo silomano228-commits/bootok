@@ -12,6 +12,7 @@ import CampaignManagement from '@/components/boostok/admin/campaign-management';
 import MissionValidation from '@/components/boostok/admin/mission-validation';
 import FinancialManagement from '@/components/boostok/admin/financial-management';
 import ReputationReview from '@/components/boostok/admin/reputation-review';
+import PricingManagement from '@/components/boostok/admin/pricing-management';
 
 // Promoteur
 import PromoteurDashboard from '@/components/boostok/promoteur/promoteur-dashboard';
@@ -102,6 +103,8 @@ export default function Home() {
             );
           case 'missions':
             return <MissionValidation />;
+          case 'pricing':
+            return <PricingManagement />;
           case 'financial':
             return <FinancialManagement />;
           case 'reputation':

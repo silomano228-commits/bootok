@@ -7,27 +7,40 @@ export async function GET(request: NextRequest) {
     const userId = searchParams.get("userId");
     const status = searchParams.get("status");
 
-    if (!userId) {
-      return NextResponse.json({ error: "userId requis" }, { status: 400 });
-    }
-
-    const where: Record<string, unknown> = { userId };
+    const where: Record<string, unknown> = {};
+    if (userId) where.userId = userId;
     if (status) where.status = status;
 
-    const missions = await db.participantMission.findMany({
-      where,
-      include: {
-        mission: {
-          include: {
-            campaign: {
-              include: {
-                promoteur: { select: { id: true, name: true } },
-              },
+    const includeForAdmin = {
+      mission: {
+        include: {
+          campaign: {
+            include: {
+              promoteur: { select: { id: true, name: true } },
             },
           },
         },
-        comments: true,
       },
+      user: { select: { id: true, name: true, avatar: true } },
+      comments: true,
+    };
+
+    const includeForUser = {
+      mission: {
+        include: {
+          campaign: {
+            include: {
+              promoteur: { select: { id: true, name: true } },
+            },
+          },
+        },
+      },
+      comments: true,
+    };
+
+    const missions = await db.participantMission.findMany({
+      where,
+      include: userId ? includeForUser : includeForAdmin,
       orderBy: { updatedAt: "desc" },
     });
 

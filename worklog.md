@@ -78,3 +78,30 @@ Stage Summary:
 - Admin UI: "Supprimer" option in dropdown (hidden for admin users), destructive confirmation dialog
 - Browser verified: dialog shows correctly, admin user doesn't see delete option
 - Files modified: prisma/schema.prisma, src/app/api/users/route.ts, src/components/boostok/admin/user-management.tsx
+---
+Task ID: 3
+Agent: Main Agent
+Task: AI verification system + Pricing/tariff management
+
+Work Log:
+- Created `/api/comments/route.ts` (GET) — lists comments with filtering by moderationStatus and userId, includes user/mission/campaign relations
+- Fixed `/api/comments/score/route.ts` — now accepts optional `commentId`, persists score+justification+auto-moderationStatus to DB
+- Fixed `/api/comments/[id]/moderate/route.ts` — now accepts both frontend format (`{status, overrideReason}`) and original format (`{adminId, adminDecision}`)
+- Fixed `/api/participant-missions/route.ts` — made `userId` optional, adds `user` include for admin context
+- Created `/api/budget-tiers/route.ts` — full CRUD (GET/POST/PATCH/DELETE) with campaign-usage protection on delete
+- Created `/api/settings/route.ts` — GET/PATCH for platform settings (commissionRate, minWithdrawal, maxDailyMissions)
+- Rewrote `mission-validation.tsx` — shows AI score cards with color-coded display, "Analyser tous les commentaires" batch button, score persistence, video theme context
+- Rewrote `reputation-review.tsx` — proper moderate API calls, filter tabs (En attente/Approuvés/Rejetés/Signalés/Tous), re-score with persistence
+- Created `pricing-management.tsx` — full admin panel with Paliers (CRUD cards, add/edit/delete dialogs) and Paramètres (commission rate, daily mission limit)
+- Fixed `create-campaign.tsx` — fetches tiers from DB via `/api/budget-tiers` and commission rate from `/api/settings`, sends real tier ID instead of array index
+- Added "Tarification" to ADMIN_NAV with Coins icon in app-shell ICON_MAP
+- Added `PricingManagement` import and routing in page.tsx
+- Updated Prisma schema: Deposit/Withdrawal onDelete changed from Restrict to Cascade
+
+Stage Summary:
+- 6 API endpoints created/fixed (comments GET, comments score persist, moderate format fix, participant-missions fix, budget-tiers CRUD, settings)
+- 4 admin components created/fixed (mission-validation, reputation-review, pricing-management, create-campaign DB-driven)
+- AI verification: scores now persist to DB, auto-moderation status set, theme-aware scoring, batch analysis
+- Pricing management: full CRUD on budget tiers, platform settings (commission rate, daily limits), DB-driven tiers
+- Critical budgetTierId bug fixed (was sending array index, now sends actual DB tier ID)
+- All verified via browser: Tarification panel loads tiers from DB, Réputation IA shows filter tabs, Missions page works

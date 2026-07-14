@@ -123,6 +123,7 @@ export const ADMIN_NAV = [
   { key: "users", label: "Utilisateurs", icon: "Users" },
   { key: "campaigns", label: "Campagnes", icon: "Video" },
   { key: "missions", label: "Missions", icon: "Target" },
+  { key: "pricing", label: "Tarification", icon: "Coins" },
   { key: "financial", label: "Gestion financière", icon: "Wallet" },
   { key: "reputation", label: "Réputation IA", icon: "Brain" },
   { key: "leaderboard", label: "Classement", icon: "Trophy" },

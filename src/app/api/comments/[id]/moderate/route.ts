@@ -9,13 +9,37 @@ export async function POST(
 ) {
   try {
     const { id } = await context.params;
-    const { adminId, adminDecision } = await request.json();
+    const body = await request.json();
 
-    if (!adminDecision || !["CONFIRMED", "OVERRIDDEN_VALIDATED", "OVERRIDDEN_REJECTED"].includes(adminDecision)) {
-      return NextResponse.json(
-        { error: "adminDecision doit être CONFIRMED, OVERRIDDEN_VALIDATED ou OVERRIDDEN_REJECTED" },
-        { status: 400 }
-      );
+    // Support both formats:
+    // Frontend sends: { status: 'APPROVED' | 'REJECTED', overrideReason?: string }
+    // Original format: { adminId, adminDecision: 'CONFIRMED' | 'OVERRIDDEN_VALIDATED' | 'OVERRIDDEN_REJECTED' }
+    let adminId = body.adminId || null;
+    let adminDecision: string;
+    let overrideReason: string | undefined;
+
+    if (body.adminDecision) {
+      // Original format
+      adminDecision = body.adminDecision;
+      if (!["CONFIRMED", "OVERRIDDEN_VALIDATED", "OVERRIDDEN_REJECTED"].includes(adminDecision)) {
+        return NextResponse.json(
+          { error: "adminDecision invalide" },
+          { status: 400 }
+        );
+      }
+    } else if (body.status) {
+      // Frontend format: convert status to adminDecision
+      adminId = body.adminId || null;
+      overrideReason = body.overrideReason;
+      if (body.status === "APPROVED") {
+        adminDecision = "OVERRIDDEN_VALIDATED";
+      } else if (body.status === "REJECTED") {
+        adminDecision = "OVERRIDDEN_REJECTED";
+      } else {
+        return NextResponse.json({ error: "status invalide (APPROVED ou REJECTED requis)" }, { status: 400 });
+      }
+    } else {
+      return NextResponse.json({ error: "Champs manquants (adminDecision ou status requis)" }, { status: 400 });
     }
 
     const comment = await db.comment.findUnique({ where: { id } });
@@ -65,7 +89,11 @@ export async function POST(
         data: {
           userId: adminId || null,
           action: "COMMENT_MODERATED",
-          details: `Commentaire modéré - décision: ${adminDecision}, statut: ${moderationStatus}`,
+          details: JSON.stringify({
+            adminDecision,
+            moderationStatus,
+            overrideReason: overrideReason || null,
+          }),
         },
       });
 
