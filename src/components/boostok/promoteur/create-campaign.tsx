@@ -102,7 +102,7 @@ export default function CreateCampaign({ onSuccess }: CreateCampaignProps) {
                 <SelectContent>
                   {VIDEO_THEMES.map((t) => (
                     <SelectItem key={t.value} value={t.value}>
-                      {t.emoji} {t.label}
+                      {t.label}
                     </SelectItem>
                   ))}
                 </SelectContent>

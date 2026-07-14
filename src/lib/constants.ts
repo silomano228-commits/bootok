@@ -2,22 +2,22 @@ import type { TaskType, CampaignStatus, ParticipantMissionStatus, TransactionTyp
 
 // ==================== Video Themes ====================
 export const VIDEO_THEMES = [
-  { value: "CUISINE", label: "Cuisine & Recettes", emoji: "🍳" },
-  { value: "MUSIQUE", label: "Musique & Chanson", emoji: "🎵" },
-  { value: "DANSE", label: "Danse & Choregraphie", emoji: "💃" },
-  { value: "HUMOUR", label: "Humour & Comédie", emoji: "😂" },
-  { value: "MODE", label: "Mode & Beauté", emoji: "👗" },
-  { value: "TECH", label: "Tech & Informatique", emoji: "📱" },
-  { value: "SPORT", label: "Sport & Fitness", emoji: "⚽" },
-  { value: "EDUCATION", label: "Education & Conseils", emoji: "📚" },
-  { value: "VOYAGE", label: "Voyage & Découverte", emoji: "✈️" },
-  { value: "GAMING", label: "Gaming & Jeux vidéo", emoji: "🎮" },
+  { value: "CUISINE", label: "Cuisine & Recettes" },
+  { value: "MUSIQUE", label: "Musique & Chanson" },
+  { value: "DANSE", label: "Danse & Choregraphie" },
+  { value: "HUMOUR", label: "Humour & Comédie" },
+  { value: "MODE", label: "Mode & Beauté" },
+  { value: "TECH", label: "Tech & Informatique" },
+  { value: "SPORT", label: "Sport & Fitness" },
+  { value: "EDUCATION", label: "Education & Conseils" },
+  { value: "VOYAGE", label: "Voyage & Découverte" },
+  { value: "GAMING", label: "Gaming & Jeux vidéo" },
 ] as const;
 
 export function getThemeLabel(value?: string | null): string {
   if (!value) return 'Non défini';
   const theme = VIDEO_THEMES.find((t) => t.value === value);
-  return theme ? `${theme.emoji} ${theme.label}` : value;
+  return theme ? theme.label : value;
 }
 
 // ==================== Budget Tiers (amounts in XOF) ====================
