@@ -136,7 +136,7 @@ export default function Home() {
               />
             );
           case 'wallet':
-            return <WalletView />;
+            return <WalletView role="PROMOTEUR" />;
           case 'leaderboard':
             return <LeaderboardView />;
           case 'messages':

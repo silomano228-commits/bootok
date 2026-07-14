@@ -23,9 +23,10 @@ const MIN_WITHDRAWAL = 2000;
 
 interface WalletViewProps {
   userId?: string;
+  role?: 'PROMOTEUR';
 }
 
-export default function WalletView({ userId: propUserId }: WalletViewProps) {
+export default function WalletView({ userId: propUserId, role }: WalletViewProps) {
   const { user, updateWallet } = useAuthStore();
   const userId = propUserId || user?.id;
   const [wallet, setWallet] = useState<WalletType | null>(user?.wallet || null);
@@ -178,8 +179,12 @@ export default function WalletView({ userId: propUserId }: WalletViewProps) {
 
   const balanceCards = [
     { label: 'Solde disponible', value: wallet?.balanceAvailable || 0, icon: Wallet, color: 'text-emerald-600', bg: 'bg-emerald-50' },
-    { label: 'En attente', value: wallet?.balancePending || 0, icon: ArrowDownCircle, color: 'text-amber-600', bg: 'bg-amber-50' },
-    { label: 'Bloqué', value: wallet?.balanceBlocked || 0, icon: Lock, color: 'text-rose-600', bg: 'bg-rose-50' },
+    ...(role !== 'PROMOTEUR'
+      ? [
+          { label: 'En attente', value: wallet?.balancePending || 0, icon: ArrowDownCircle, color: 'text-amber-600', bg: 'bg-amber-50' },
+          { label: 'Bloqué', value: wallet?.balanceBlocked || 0, icon: Lock, color: 'text-rose-600', bg: 'bg-rose-50' },
+        ]
+      : []),
   ];
 
   const txFilters: { label: string; value: 'ALL' | TransactionType }[] = [
@@ -224,9 +229,11 @@ export default function WalletView({ userId: propUserId }: WalletViewProps) {
         <Button onClick={handleOpenDeposit} className="flex-1 sm:flex-none">
           <ArrowDownCircle className="w-4 h-4 mr-2" /> Déposer
         </Button>
-        <Button variant="outline" onClick={handleOpenWithdraw} className="flex-1 sm:flex-none">
-          <ArrowUpCircle className="w-4 h-4 mr-2" /> Retirer
-        </Button>
+        {role !== 'PROMOTEUR' && (
+          <Button variant="outline" onClick={handleOpenWithdraw} className="flex-1 sm:flex-none">
+            <ArrowUpCircle className="w-4 h-4 mr-2" /> Retirer
+          </Button>
+        )}
       </div>
 
       <Separator />
