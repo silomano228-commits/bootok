@@ -134,7 +134,6 @@ export const PROMOTEUR_NAV = [
   { key: "create-campaign", label: "Créer une campagne", icon: "PlusCircle" },
   { key: "my-campaigns", label: "Mes campagnes", icon: "Video" },
   { key: "wallet", label: "Portefeuille", icon: "Wallet" },
-  { key: "leaderboard", label: "Classement", icon: "Trophy" },
   { key: "messages", label: "Messagerie", icon: "MessageSquare" },
 ] as const;
 
