@@ -92,8 +92,8 @@ export default function CreateCampaign({ onSuccess }: CreateCampaignProps) {
           </div>
           <div className="grid sm:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label>Titre de la vidéo</Label>
-              <Input value={videoTitle} onChange={(e) => setVideoTitle(e.target.value)} placeholder="Ma vidéo promotionnelle" />
+              <Label>Objectif de la vidéo</Label>
+              <Input value={videoTitle} onChange={(e) => setVideoTitle(e.target.value)} placeholder="Ex: Faire connaître mon restaurant" />
             </div>
             <div className="space-y-2">
               <Label>Thème de la vidéo *</Label>
