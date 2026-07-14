@@ -13,8 +13,8 @@ import {
 import { BUDGET_TIERS, TASK_LABELS, ALL_TASKS, COMMISSION_RATE, VIDEO_THEMES } from '@/lib/constants';
 import { formatCurrency } from '@/lib/format';
 import { useAuthStore } from '@/lib/store';
-import { motion } from 'framer-motion';
-import { Loader2, Check, Users, Sparkles } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Loader2, Check, Users, Sparkles, ArrowLeft, ArrowRight, Video, Wallet, ListChecks } from 'lucide-react';
 import type { TaskType } from '@/lib/types';
 import { toast } from 'sonner';
 
@@ -22,8 +22,15 @@ interface CreateCampaignProps {
   onSuccess: () => void;
 }
 
+const STEPS = [
+  { key: 'video', label: 'Vidéo', icon: Video },
+  { key: 'budget', label: 'Budget', icon: Wallet },
+  { key: 'tasks', label: 'Tâches', icon: ListChecks },
+] as const;
+
 export default function CreateCampaign({ onSuccess }: CreateCampaignProps) {
   const { user, updateWallet } = useAuthStore();
+  const [step, setStep] = useState(0);
   const [videoUrl, setVideoUrl] = useState('');
   const [videoTitle, setVideoTitle] = useState('');
   const [videoTheme, setVideoTheme] = useState('');
@@ -39,12 +46,25 @@ export default function CreateCampaign({ onSuccess }: CreateCampaignProps) {
   const tier = selectedTier !== null ? BUDGET_TIERS[selectedTier] : null;
   const rewardPerParticipant = tier ? Math.round(tier.amount / tier.maxParticipants) : 0;
   const commission = tier ? Math.round(tier.amount * COMMISSION_RATE / 100) : 0;
+  const totalDebit = tier ? tier.amount + commission : 0;
   const balance = user?.wallet?.balanceAvailable || 0;
 
-  const canSubmit = videoUrl.trim() && videoTheme && selectedTier !== null && tasks.length > 0;
+  const canGoNext = step === 0
+    ? videoUrl.trim() !== '' && videoTheme !== ''
+    : step === 1
+    ? selectedTier !== null
+    : true;
+
+  const handleNext = () => {
+    if (canGoNext && step < STEPS.length - 1) setStep(step + 1);
+  };
+
+  const handlePrev = () => {
+    if (step > 0) setStep(step - 1);
+  };
 
   const handleSubmit = async () => {
-    if (!user || !tier || !canSubmit) return;
+    if (!user || !tier) return;
     setSubmitting(true);
     try {
       const res = await fetch('/api/campaigns', {
@@ -75,161 +95,257 @@ export default function CreateCampaign({ onSuccess }: CreateCampaignProps) {
 
   return (
     <div className="max-w-2xl mx-auto space-y-6">
+      {/* Header */}
       <div>
         <h2 className="text-xl font-bold">Créer une campagne</h2>
-        <p className="text-sm text-muted-foreground mt-1">Définissez votre vidéo et choisissez votre budget</p>
+        <p className="text-sm text-muted-foreground mt-1">Suivez les étapes pour configurer votre campagne</p>
       </div>
 
-      {/* Video info */}
-      <Card>
-        <CardHeader className="pb-3">
-          <CardTitle className="text-base">Vidéo à promouvoir</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="space-y-2">
-            <Label>URL de la vidéo *</Label>
-            <Input value={videoUrl} onChange={(e) => setVideoUrl(e.target.value)} placeholder="https://youtube.com/watch?v=..." />
-          </div>
-          <div className="grid sm:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label>Objectif de la vidéo</Label>
-              <Input value={videoTitle} onChange={(e) => setVideoTitle(e.target.value)} placeholder="Ex: Faire connaître mon restaurant" />
+      {/* Stepper */}
+      <div className="flex items-center gap-2">
+        {STEPS.map((s, idx) => {
+          const Icon = s.icon;
+          const isActive = idx === step;
+          const isDone = idx < step;
+          return (
+            <div key={s.key} className="flex items-center gap-2 flex-1">
+              <button
+                onClick={() => idx < step && setStep(idx)}
+                disabled={idx > step}
+                className={`flex items-center gap-2 flex-1 p-3 rounded-xl border-2 transition-all cursor-pointer ${
+                  isActive
+                    ? 'border-primary bg-primary/5'
+                    : isDone
+                    ? 'border-primary/30 bg-primary/[0.02] cursor-pointer'
+                    : 'border-border opacity-50 cursor-not-allowed'
+                }`}
+              >
+                <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
+                  isDone ? 'bg-primary text-primary-foreground' :
+                  isActive ? 'bg-primary/10 text-primary' :
+                  'bg-muted text-muted-foreground'
+                }`}>
+                  {isDone ? <Check className="w-4 h-4" /> : <Icon className="w-4 h-4" />}
+                </div>
+                <span className={`text-sm font-medium hidden sm:inline ${
+                  isActive ? 'text-foreground' : 'text-muted-foreground'
+                }`}>
+                  {s.label}
+                </span>
+              </button>
+              {idx < STEPS.length - 1 && (
+                <div className={`w-6 h-0.5 shrink-0 rounded ${idx < step ? 'bg-primary' : 'bg-border'}`} />
+              )}
             </div>
-            <div className="space-y-2">
-              <Label>Thème de la vidéo *</Label>
-              <Select value={videoTheme} onValueChange={setVideoTheme}>
-                <SelectTrigger><SelectValue placeholder="Choisir un thème" /></SelectTrigger>
-                <SelectContent>
-                  {VIDEO_THEMES.map((t) => (
-                    <SelectItem key={t.value} value={t.value}>
-                      {t.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-          <div className="space-y-2">
-            <Label>Description</Label>
-            <Textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Décrivez votre campagne..." rows={3} />
-          </div>
-        </CardContent>
-      </Card>
+          );
+        })}
+      </div>
 
-      {/* Budget tier */}
-      <Card>
-        <CardHeader className="pb-3">
-          <CardTitle className="text-base flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-amber-500" />
-            Choisir un budget
-          </CardTitle>
-          <CardDescription>Sélectionnez le pack adapté à votre campagne</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="grid sm:grid-cols-2 gap-3">
-            {BUDGET_TIERS.map((t, idx) => {
-              const isSelected = selectedTier === idx;
-              const canAfford = balance >= t.amount;
-              return (
-                <motion.button
-                  key={idx}
-                  whileHover={{ scale: 1.01 }}
-                  whileTap={{ scale: 0.99 }}
-                  onClick={() => canAfford && setSelectedTier(idx)}
-                  disabled={!canAfford}
-                  className={`relative text-left p-4 rounded-xl border-2 transition-all cursor-pointer ${
-                    isSelected
-                      ? 'border-primary bg-primary/5 shadow-sm'
-                      : canAfford
-                      ? 'border-border hover:border-primary/30'
-                      : 'border-border opacity-50 cursor-not-allowed'
-                  }`}
-                >
-                  {isSelected && (
-                    <div className="absolute top-2 right-2 w-6 h-6 rounded-full bg-primary flex items-center justify-center">
-                      <Check className="w-4 h-4 text-primary-foreground" />
-                    </div>
-                  )}
-                  <p className="font-bold text-lg">{t.label}</p>
-                  <p className="text-2xl font-bold text-primary mt-1">{formatCurrency(t.amount)}</p>
-                  <div className="flex items-center gap-1 text-sm text-muted-foreground mt-2">
-                    <Users className="w-3.5 h-3.5" />
-                    <span>{t.maxParticipants} participants max</span>
+      {/* Step content */}
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={step}
+          initial={{ opacity: 0, x: 20 }}
+          animate={{ opacity: 1, x: 0 }}
+          exit={{ opacity: 0, x: -20 }}
+          transition={{ duration: 0.2 }}
+        >
+          {/* Étape 1: Vidéo */}
+          {step === 0 && (
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="text-base">Vidéo à promouvoir</CardTitle>
+                <CardDescription>Renseignez les informations de votre vidéo</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="space-y-2">
+                  <Label>URL de la vidéo *</Label>
+                  <Input value={videoUrl} onChange={(e) => setVideoUrl(e.target.value)} placeholder="https://www.tiktok.com/@user/video/..." />
+                </div>
+                <div className="grid sm:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label>Objectif de la vidéo</Label>
+                    <Input value={videoTitle} onChange={(e) => setVideoTitle(e.target.value)} placeholder="Ex: Faire connaître mon restaurant" />
                   </div>
-                  <p className="text-xs text-muted-foreground mt-1">
-                    {formatCurrency(Math.round(t.amount / t.maxParticipants))} / participant
-                  </p>
-                  {!canAfford && (
-                    <p className="text-xs text-rose-600 font-medium mt-1">Solde insuffisant</p>
-                  )}
-                </motion.button>
-              );
-            })}
-          </div>
-
-          {/* Cost breakdown */}
-          {tier && (
-            <div className="mt-4 bg-muted rounded-lg p-4 space-y-2 text-sm">
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Budget</span>
-                <span className="font-medium">{formatCurrency(tier.amount)}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Récompense / participant</span>
-                <span className="font-medium">{formatCurrency(rewardPerParticipant)}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Commission plateforme ({COMMISSION_RATE}%)</span>
-                <span className="font-medium">{formatCurrency(commission)}</span>
-              </div>
-              <div className="border-t pt-2 flex justify-between font-semibold">
-                <span>Total débité</span>
-                <span className="text-primary">{formatCurrency(tier.amount + commission)}</span>
-              </div>
-            </div>
+                  <div className="space-y-2">
+                    <Label>Thème de la vidéo *</Label>
+                    <Select value={videoTheme} onValueChange={setVideoTheme}>
+                      <SelectTrigger><SelectValue placeholder="Choisir un thème" /></SelectTrigger>
+                      <SelectContent>
+                        {VIDEO_THEMES.map((t) => (
+                          <SelectItem key={t.value} value={t.value}>
+                            {t.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <Label>Description</Label>
+                  <Textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Décrivez votre campagne..." rows={3} />
+                </div>
+              </CardContent>
+            </Card>
           )}
-        </CardContent>
-      </Card>
 
-      {/* Tasks */}
-      <Card>
-        <CardHeader className="pb-3">
-          <CardTitle className="text-base">Tâches requises</CardTitle>
-          <CardDescription>Cochez les actions que les participants doivent effectuer</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-3">
-            {ALL_TASKS.map((task) => {
-              const taskInfo = TASK_LABELS[task];
-              const checked = tasks.includes(task);
-              return (
-                <label
-                  key={task}
-                  className="flex items-center gap-3 p-3 rounded-lg border hover:bg-muted/50 cursor-pointer transition-colors"
-                >
-                  <Checkbox checked={checked} onCheckedChange={() => toggleTask(task)} />
-                  <div>
-                    <p className={`text-sm font-medium ${checked ? '' : 'text-muted-foreground'}`}>
-                      {taskInfo.label}
-                    </p>
+          {/* Étape 2: Budget */}
+          {step === 1 && (
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="text-base flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-amber-500" />
+                  Choisir un budget
+                </CardTitle>
+                <CardDescription>Sélectionnez le pack adapté à votre campagne</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid sm:grid-cols-2 gap-3">
+                  {BUDGET_TIERS.map((t, idx) => {
+                    const isSelected = selectedTier === idx;
+                    const canAfford = balance >= t.amount;
+                    return (
+                      <motion.button
+                        key={idx}
+                        whileHover={{ scale: 1.01 }}
+                        whileTap={{ scale: 0.99 }}
+                        onClick={() => canAfford && setSelectedTier(idx)}
+                        disabled={!canAfford}
+                        className={`relative text-left p-4 rounded-xl border-2 transition-all cursor-pointer ${
+                          isSelected
+                            ? 'border-primary bg-primary/5 shadow-sm'
+                            : canAfford
+                            ? 'border-border hover:border-primary/30'
+                            : 'border-border opacity-50 cursor-not-allowed'
+                        }`}
+                      >
+                        {isSelected && (
+                          <div className="absolute top-2 right-2 w-6 h-6 rounded-full bg-primary flex items-center justify-center">
+                            <Check className="w-4 h-4 text-primary-foreground" />
+                          </div>
+                        )}
+                        <p className="font-bold text-lg">{t.label}</p>
+                        <p className="text-2xl font-bold text-primary mt-1">{formatCurrency(t.amount)}</p>
+                        <div className="flex items-center gap-1 text-sm text-muted-foreground mt-2">
+                          <Users className="w-3.5 h-3.5" />
+                          <span>{t.maxParticipants} participants max</span>
+                        </div>
+                        <p className="text-xs text-muted-foreground mt-1">
+                          {formatCurrency(Math.round(t.amount / t.maxParticipants))} / participant
+                        </p>
+                        {!canAfford && (
+                          <p className="text-xs text-rose-600 font-medium mt-1">Solde insuffisant</p>
+                        )}
+                      </motion.button>
+                    );
+                  })}
+                </div>
+
+                {/* Cost breakdown */}
+                {tier && (
+                  <div className="bg-muted rounded-lg p-4 space-y-2 text-sm">
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">Budget</span>
+                      <span className="font-medium">{formatCurrency(tier.amount)}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">Récompense / participant</span>
+                      <span className="font-medium">{formatCurrency(rewardPerParticipant)}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">Commission plateforme ({COMMISSION_RATE}%)</span>
+                      <span className="font-medium">{formatCurrency(commission)}</span>
+                    </div>
+                    <div className="border-t pt-2 flex justify-between font-semibold">
+                      <span>Total débité</span>
+                      <span className="text-primary">{formatCurrency(totalDebit)}</span>
+                    </div>
                   </div>
-                </label>
-              );
-            })}
-          </div>
-        </CardContent>
-      </Card>
+                )}
 
-      {/* Submit */}
-      <Button
-        size="lg"
-        className="w-full"
-        disabled={!canSubmit || submitting}
-        onClick={handleSubmit}
-      >
-        {submitting ? <Loader2 className="w-5 h-5 mr-2 animate-spin" /> : <Sparkles className="w-5 h-5 mr-2" />}
-        Créer la campagne
-      </Button>
+                {/* Balance info */}
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <Wallet className="w-4 h-4" />
+                  <span>Votre solde : <span className="font-semibold text-foreground">{formatCurrency(balance)}</span></span>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Étape 3: Tâches */}
+          {step === 2 && (
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="text-base">Tâches requises</CardTitle>
+                <CardDescription>Cochez les actions que les participants doivent effectuer</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="space-y-3">
+                  {ALL_TASKS.map((task) => {
+                    const taskInfo = TASK_LABELS[task];
+                    const checked = tasks.includes(task);
+                    return (
+                      <label
+                        key={task}
+                        className="flex items-center gap-3 p-3 rounded-lg border hover:bg-muted/50 cursor-pointer transition-colors"
+                      >
+                        <Checkbox checked={checked} onCheckedChange={() => toggleTask(task)} />
+                        <p className={`text-sm font-medium ${checked ? '' : 'text-muted-foreground'}`}>
+                          {taskInfo.label}
+                        </p>
+                      </label>
+                    );
+                  })}
+                </div>
+
+                {/* Summary */}
+                {tier && (
+                  <div className="bg-primary/5 border border-primary/20 rounded-lg p-4 space-y-2 text-sm">
+                    <p className="font-semibold">Récapitulatif</p>
+                    <div className="grid grid-cols-2 gap-2 text-xs text-muted-foreground">
+                      <span>Thème :</span>
+                      <span className="text-foreground text-right">{VIDEO_THEMES.find(t => t.value === videoTheme)?.label || videoTheme}</span>
+                      <span>Participants :</span>
+                      <span className="text-foreground text-right">{tier.maxParticipants}</span>
+                      <span>Récompense / participant :</span>
+                      <span className="text-foreground text-right">{formatCurrency(rewardPerParticipant)}</span>
+                      <span>Tâches :</span>
+                      <span className="text-foreground text-right">{tasks.length} action{tasks.length > 1 ? 's' : ''}</span>
+                    </div>
+                    <div className="border-t pt-2 flex justify-between font-semibold text-sm">
+                      <span>Total débité</span>
+                      <span className="text-primary">{formatCurrency(totalDebit)}</span>
+                    </div>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          )}
+        </motion.div>
+      </AnimatePresence>
+
+      {/* Navigation buttons */}
+      <div className="flex gap-3">
+        {step > 0 && (
+          <Button variant="outline" className="flex-1 sm:flex-none min-h-[44px]" onClick={handlePrev}>
+            <ArrowLeft className="w-4 h-4 mr-2" /> Précédent
+          </Button>
+        )}
+        {step < STEPS.length - 1 ? (
+          <Button className="flex-1 sm:flex-none min-h-[44px]" disabled={!canGoNext} onClick={handleNext}>
+            Suivant <ArrowRight className="w-4 h-4 ml-2" />
+          </Button>
+        ) : (
+          <Button
+            className="flex-1 min-h-[44px]"
+            disabled={tasks.length === 0 || submitting}
+            onClick={handleSubmit}
+          >
+            {submitting ? <Loader2 className="w-5 h-5 mr-2 animate-spin" /> : <Sparkles className="w-5 h-5 mr-2" />}
+            Créer la campagne
+          </Button>
+        )}
+      </div>
     </div>
   );
 }
